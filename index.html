@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Wire Size Calculator</title>
+<meta name="claude:search" content="A step-by-step wire sizing planner for a hybrid solar system using the Voltage Drop Index (VDI) formula: amps times one-way length in feet divided by voltage times allowed drop percent. It maps each run — solar panels to PV breaker, PV breaker to hybrid inverter, inverter to battery breaker, battery breaker to battery, grid to inverter, and inverter to load — and gives the AWG and mm² wire for each, with a wiring diagram and a wire shopping list. Like a DC and AC cable sizing chart for an off-grid or hybrid PV install.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical workshop planner, clear and confident.
+   IDEA: an installer's single-line wiring diagram, each wire stamped with its gauge.
+   PICTURE: live system map — panels, breakers, inverter, battery, grid, load — wire labels update as you type.
+   COLOUR and TYPE: white ground, navy ink, copper for DC runs, blue for AC runs, sun yellow focus; Figtree.
+   LAYOUT: copper header, map, shared system settings, six step cards, wire list. */
+:root{color-scheme:light dark;--page:light-dark(#f6f3ee,#0b0f15);--sf:light-dark(#ffffff,#141a23);--sh:0 1px 2px rgba(18,32,47,.06),0 10px 30px -14px rgba(18,32,47,.28);--bg:light-dark(#ffffff,#0e1218);--ink:light-dark(#12202f,#e8edf3);--mut:light-dark(#5a6878,#9aa8b8);--card:light-dark(#f6f3ee,#1b2230);--line:light-dark(#e3ddd4,#2a3340);--cu:#c8602a;--cu2:light-dark(#fbeee6,#3a2317);--ac:light-dark(#0a5cff,#5c9bff);--ac2:light-dark(#e8f0ff,#142340);--sun:#ffb400;--ok:light-dark(#0b7a43,#4ad08a);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(120deg,#a9461a 0%,#cf6328 45%,#ee9a3a 100%);color:#fff;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(22px,3vw,36px)!important}
+.top p{color:#fff;opacity:.95;margin-bottom:14px}
+.fx{display:flex;gap:8px;flex-wrap:wrap}
+.fx span{background:rgba(20,10,4,.22);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+.art{width:100%;max-width:380px;justify-self:end;height:auto;filter:drop-shadow(0 14px 18px rgba(60,20,0,.25))}
+.sunr{transform-origin:300px 48px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.art{display:none}}
+</style>
+<header class="top"><div class="band hero">
+<div>
+<h1>Hybrid solar wire and breaker sizing</h1>
+<p>Plan every run from the panels to the load. Each wire is sized for voltage drop, current and the breaker that protects it. The biggest size wins.</p>
+<div class="fx"><span>VDI = (A × L) ÷ (V × %VD)</span><span>Breaker = Current × 1.25</span></div>
+</div>
+<svg class="art" viewBox="0 0 380 210" aria-hidden="true">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+<linearGradient id="pnl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4a86"/><stop offset="1" stop-color="#14254a"/></linearGradient></defs>
+<circle cx="300" cy="48" r="58" fill="url(#glow)" opacity=".8"/>
+<g class="sunr" stroke="#fff4cf" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M300 4v10M300 82v10M256 48h10M334 48h10M269 17l7 7M324 72l7 7M331 17l-7 7M276 72l-7 7"/></g>
+<circle cx="300" cy="48" r="22" fill="#ffe08a"/>
+<ellipse cx="160" cy="196" rx="150" ry="7" fill="#3b1606" opacity=".25"/>
+<g fill="#1b2533"><rect x="62" y="128" width="8" height="66" rx="2"/><rect x="236" y="104" width="8" height="90" rx="2"/></g>
+<polygon points="28,140 258,140 290,96 60,96" fill="url(#pnl)" stroke="#0e1a33" stroke-width="2"/>
+<g stroke="#8fb0ff" stroke-opacity=".55" stroke-width="1.4"><path d="M106,96 L74,140 M152,96 L120,140 M198,96 L166,140 M244,96 L212,140 M44,118 L274,118"/></g>
+<path d="M60,96 L290,96" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+<polygon points="60,96 130,96 112,121 42,121" fill="#fff" opacity=".08"/>
+<path d="M240 194 C 270 194, 280 180, 310 180 L 340 180" fill="none" stroke="#1b2533" stroke-width="4" stroke-linecap="round"/>
+<rect x="326" y="150" width="42" height="44" rx="6" fill="#12202f"/><rect x="333" y="158" width="28" height="12" rx="2" fill="#4ad08a" opacity=".85"/><path d="M340 180 h14" stroke="#ffb400" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);scrollbar-width:thin}
+.tabs button{flex:none;font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15;transition:background .15s,color .15s,transform .15s}
+.tabs button:hover{transform:translateY(-1px)}
+.tabs button small{font-size:12.5px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--cu);color:#fff;border-color:var(--cu);box-shadow:0 6px 16px -8px var(--cu)}
+.tabs button[aria-selected=true] small{color:#fff;opacity:.85}
+.tp[hidden]{display:none!important}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.pn button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer}
+.pn button.go{background:var(--cu);border-color:var(--cu);color:#fff;margin-left:auto;box-shadow:0 8px 18px -10px var(--cu)}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div></nav>
+
+<style>
+.fig{position:relative;height:380px;background:radial-gradient(color-mix(in srgb,var(--mut) 28%,transparent) 1px,transparent 1.4px) 0 0/20px 20px,var(--sf);border-radius:22px;border:1px solid var(--line);box-shadow:var(--sh)}
+.flow{stroke-dasharray:3 15;animation:flow 1.1s linear infinite}@keyframes flow{to{stroke-dashoffset:-36}}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:899px){.fig{height:600px}}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#map g.e{cursor:pointer}#map g.e:hover rect{filter:brightness(1.1)}
+</style>
+<form id="f" autocomplete="off" onsubmit="return false">
+<section class="band tp" data-t="ov">
+  <div class="fig"><svg id="map" role="img" aria-label="Wiring map of the hybrid solar system with wire sizes"></svg></div>
+  <div class="leg"><span><i style="background:var(--cu)"></i>DC run</span><span><i style="background:var(--ac)"></i>AC run</span><span>Dashed boxes: breakers, with their size</span><span>Tap a wire label to open its step</span></div>
+  <div class="pn"><button type="button" class="go" data-go="sys">Start: your system →</button></div>
+</section>
+
+<style>
+form{display:contents}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--sh)}
+.box h3{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:10px}.box h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--cu)}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=number]{font:inherit;font-size:16px;font-weight:600;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(in srgb,var(--cu) 22%,transparent);outline:none}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--page)}
+.seg button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sf);color:var(--cu);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:1px;accent-color:var(--cu);flex:none}
+.der{font-size:14px;color:var(--mut);margin-top:10px}
+.der b{color:var(--ink);white-space:nowrap}
+.sample{font-size:13px;color:var(--mut);margin:0 0 14px}
+</style>
+<section class="band tp" data-t="sys" hidden>
+  <h2>Your system</h2>
+  <p class="sample">Sample values are for 6 × 620 W panels and a 6 kW, 51.2 V system. Replace them with the numbers on your panel, inverter and battery labels.</p>
+  <div class="set">
+    <div class="box">
+      <h3>Solar panels (PV array)</h3>
+      <div class="f2">
+        <div><label for="isc">Panel Isc (A)</label><input id="isc" type="number" step="0.01" value="15"></div>
+        <div><label for="vmp">Panel Vmp (V)</label><input id="vmp" type="number" step="0.1" value="44"></div>
+        <div><label for="ser">Panels in series</label><input id="ser" type="number" step="1" min="1" value="6"></div>
+        <div><label for="par">Strings in parallel</label><input id="par" type="number" step="1" min="1" value="1"></div>
+        <div><label for="voc">Panel Voc (V)</label><input id="voc" type="number" step="0.1" value="52"></div>
+      </div>
+      <div class="der" id="dpv"></div>
+    </div>
+    <div class="box">
+      <h3>Inverter and battery</h3>
+      <div class="f2">
+        <div><label for="invw">Inverter rated power (W)</label><input id="invw" type="number" step="100" value="6000"></div>
+        <div><label for="eff">Inverter efficiency (%)</label><input id="eff" type="number" step="1" value="90"></div>
+        <div><label for="bv">Battery voltage (V)</label><input id="bv" type="number" step="0.1" value="51.2"></div>
+      </div>
+      <div class="der" id="dbat"></div>
+    </div>
+    <div class="box">
+      <h3>AC side (grid and load)</h3>
+      <div class="f2">
+        <div><label for="vac">AC voltage (V)</label><input id="vac" type="number" step="1" value="230"></div>
+        <div><label for="gridA">Max AC input current (A)</label><input id="gridA" type="number" step="0.1" value="40"></div>
+      </div>
+      <div class="der">Max AC input current is in the inverter manual (it covers pass-through to the load plus battery charging from the grid).</div>
+      <div class="der" id="dac"></div>
+    </div>
+    <div class="box">
+      <h3>Options</h3>
+      <label>Length unit</label>
+      <div class="seg" id="unit"><button type="button" data-v="m">meters</button><button type="button" data-v="ft">feet</button></div>
+      <label style="margin-top:12px">Wire material</label>
+      <div class="seg" id="mat"><button type="button" data-v="cu">Copper</button><button type="button" data-v="al">Aluminum</button></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="safe" checked> <span>Add 25% safety margin to every current</span></label>
+    </div>
+  </div>
+  <div class="pn"><button type="button" data-go="ov">← Overview</button><button type="button" class="go" data-go="s1">Next: Step 1 →</button></div>
+</section>
+
+<style>
+.steps{max-width:680px}
+.st{background:var(--sf);border:1px solid var(--line);border-radius:22px;padding:24px;display:none;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.st.on{display:flex}
+.st.dc{border-top:6px solid var(--cu)}.st.ac{border-top:6px solid var(--ac)}
+.st.flash{box-shadow:0 0 0 3px var(--sun)}
+.sh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sh h3{margin:0;font-size:19px;line-height:1.25}
+.tag{font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.dc .tag{background:var(--cu2);color:var(--cu)}.ac .tag{background:var(--ac2);color:var(--ac)}
+.num{font-size:13px;color:var(--mut);font-weight:700}
+.note{font-size:14px;color:var(--mut);margin:0}
+.out{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:var(--card)}
+.out>div:nth-child(2){flex:1}
+.xs{width:76px;height:76px;flex:none}
+#steps circle{transition:r .3s}
+.awg{font-size:52px;line-height:.95;font-weight:800;white-space:nowrap}
+.dc .awg{color:var(--cu)}.ac .awg{color:var(--ac)}
+.awg small{font-size:18px;color:var(--ink);margin-left:4px}
+.mm{font-size:15px;color:var(--mut);padding-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:460px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kv b{display:block;font-size:16px;white-space:nowrap}
+.kv span{font-size:12.5px;color:var(--mut)}
+.why{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--card)}
+.why.bad{background:light-dark(#fdecea,#3a1714);color:var(--bad)}
+.calc{font-size:13.5px;color:var(--mut);overflow-x:auto;white-space:nowrap}
+</style>
+<section class="band tp" data-t="steps" hidden>
+  <div class="steps"><div id="steps"></div><div class="pn" id="spn"></div></div>
+</section>
+
+<style>
+.bopt{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.bk{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh)}
+.bk.dc{border-left:6px solid var(--cu)}.bk.ac{border-left:6px solid var(--ac)}
+.bk h3{margin:0;font-size:17px}
+.bk .amp{font-size:44px;font-weight:800;line-height:1;white-space:nowrap}
+.bk.dc .amp{color:var(--cu)}.bk.ac .amp{color:var(--ac)}
+.bk .amp small{font-size:16px;color:var(--ink);font-weight:600;margin-left:6px}
+.bk .ln{font-size:14px;color:var(--mut)}
+.bk .ln b{color:var(--ink)}
+.notice{border-radius:14px;padding:14px 16px;background:light-dark(#fff6dc,#33290c);border:1px solid light-dark(#f2d27a,#6b5513);font-size:15px;margin-bottom:16px;max-width:900px}
+.notice b{display:block;margin-bottom:4px}
+</style>
+<section class="band tp" data-t="brk" hidden>
+  <h2>Circuit breakers (overcurrent protection)</h2>
+  <p class="sm mut">Breaker = Current × 1.25, rounded up to the next standard size. Each breaker protects the wire after it, so that wire must be rated at least as high as the breaker. The wire steps go up a size where needed.</p>
+  <div class="notice"><b>Notice — solar panel breaker uses short-circuit current</b>For PV circuits, the Philippine Electrical Code (Article 6.90, Solar Photovoltaic Systems, based on NEC 690) uses the panels' <b style="display:inline">short-circuit current (Isc)</b>, not the operating current (Imp). The total PV current is Isc × number of parallel strings. The code also treats Isc × 1.25 as the maximum circuit current and asks for a breaker of at least 125% of that, which works out to Isc × 1.56. Tick the box below to apply both factors, and confirm with your electrician or inspector.</div>
+  <div class="bopt">
+    <div><label>Standard breaker sizes</label><div class="seg" id="std"><button type="button" data-v="iec">IEC (6, 10, 16, 20, 25, 32, 40, 50, 63…)</button><button type="button" data-v="nec">NEC (15, 20, 30, 40…)</button></div></div>
+    <label class="chk" style="max-width:340px"><input type="checkbox" id="pv156"> <span>Solar panels: apply 1.25 twice (Isc × 1.56)</span></label>
+  </div>
+  <div class="bgrid" id="brks"></div>
+  <div class="pn"><button type="button" data-go="s6">← Step 6</button><button type="button" class="go" data-go="list">Next: Wire list →</button></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;background:var(--sf);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+thead th{background:var(--card)}tbody tr:last-child td{border-bottom:0}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right;white-space:nowrap}
+thead th{font-size:14px;color:var(--mut);font-weight:600}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.lh h2{margin:0}
+.notes li{margin-bottom:6px;max-width:75ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section class="band tp" data-t="list" hidden>
+  <div class="lh"><h2>Wire shopping list</h2><button class="btn" id="copy" type="button">Copy list</button></div>
+  <table class="stack"><thead><tr><th>Step</th><th>Run</th><th>Wire</th><th class="r">One-way</th><th class="r">To buy</th></tr></thead><tbody id="list"></tbody></table>
+  <p class="sm mut" style="margin-top:10px">"To buy" covers two conductors (+ and − for DC, L and N for AC), plus 10% for slack and terminations. Ground wire isn't included.</p>
+  <h2 style="margin-top:24px">Breakers to buy</h2>
+  <table class="stack"><thead><tr><th>Breaker</th><th>Type</th><th class="r">Size</th><th>Voltage rating</th></tr></thead><tbody id="blist"></tbody></table>
+  <h2 style="margin-top:28px">Good to know</h2>
+  <ul class="notes">
+    <li>Length is always one way, from one device to the next. The VDI table is built for feet, so meters are converted (1 m = 3.281 ft).</li>
+    <li>Battery cables carry the highest current in the system. Keep them as short as you can, and crimp lugs with the right tool.</li>
+    <li>Use rated solar cable (PV1-F / USE-2, UV resistant) for panel runs exposed to sun and rain.</li>
+    <li>Check the inverter's maximum PV input voltage (Voc) before choosing how many panels to put in series.</li>
+    <li>Ampacity uses the 75°C column (THHN/THWN-type, NEC 310.16) as a reference. Confirm against the Philippine Electrical Code and your inverter manual's recommended cable sizes.</li>
+  </ul>
+  <div class="pn"><button type="button" data-go="brk">← Breakers</button><button type="button" class="go" data-go="ov">Back to overview</button></div>
+</section>
+</form>
+
+<script>
+{
+const T={
+cu:[["14",2.08,2,15],["12",3.31,3,20],["10",5.26,5,30],["8",8.37,8,50],["6",13.3,12,65],["4",21.2,20,85],["2",33.6,31,115],["1/0",53.5,49,150],["2/0",67.4,62,175],["3/0",85.0,78,200],["4/0",107,99,230]],
+al:[["12",3.31,2,15],["10",5.26,3,25],["8",8.37,5,40],["6",13.3,7,50],["4",21.2,12,65],["2",33.6,20,90],["1/0",53.5,31,120],["2/0",67.4,39,135],["3/0",85.0,49,155],["4/0",107,62,180]]};
+const STEPS=[
+ {id:1,a:"pv",b:"pvb",from:"Solar panels",to:"PV breaker",k:"pv",ac:0,len:10,note:"String cable from the array on the carport down to the DC PV breaker."},
+ {id:2,a:"pvb",b:"inv",from:"PV breaker",to:"Hybrid inverter",k:"pv",ac:0,len:1,note:"From the PV breaker to the inverter's PV input terminals."},
+ {id:3,a:"inv",b:"bb",from:"Hybrid inverter",to:"Battery breaker",k:"bat",ac:0,len:1,note:"Inverter battery terminals to the DC battery breaker. This run carries the most current."},
+ {id:4,a:"bb",b:"bat",from:"Battery breaker",to:"Battery",k:"bat",ac:0,len:0.5,note:"Battery breaker to the battery (or battery bus bar if you add more packs)."},
+ {id:5,a:"grid",b:"inv",from:"Grid",to:"Hybrid inverter",k:"grid",ac:1,len:10,note:"Utility supply from the main panel to the inverter's AC input."},
+ {id:6,a:"inv",b:"load",from:"Hybrid inverter",to:"Load",k:"load",ac:1,len:5,note:"Inverter AC output to the load panel board."}];
+const $=id=>document.getElementById(id);
+const S={unit:"m",mat:"cu",std:"iec"};
+const n=(x,d=2)=>Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
+$("steps").innerHTML=STEPS.map(s=>`<article class="st ${s.ac?"ac":"dc"}" id="s${s.id}">
+ <div class="sh"><div><div class="num">Step ${s.id}</div><h3>${s.from} → ${s.to}</h3></div><span class="tag">${s.ac?"AC":"DC"}</span></div>
+ <p class="note">${s.note}</p>
+ <div class="f2"><div><label for="len${s.id}">One-way length (<span class="u">m</span>)</label><input id="len${s.id}" type="number" step="0.1" min="0" value="${s.len}"></div>
+ <div><label for="vd${s.id}">Voltage drop (%)</label><input id="vd${s.id}" type="number" step="0.1" min="0.1" value="2"></div></div>
+ <div class="out"><svg class="xs" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/><circle id="ins${s.id}" cx="40" cy="40" r="20" fill="${s.ac?"var(--ac)":"#1b2533"}"/><circle id="core${s.id}" cx="40" cy="40" r="14" fill="#d9793f"/><circle id="hl${s.id}" cx="35" cy="35" r="5" fill="#fff" opacity=".35"/></svg><div class="awg" id="awg${s.id}">—</div><div class="mm" id="mm${s.id}"></div></div>
+ <div class="kv"><div><b id="cur${s.id}">—</b><span>Current</span></div><div><b id="vdi${s.id}">—</b><span>Your VDI</span></div><div><b id="act${s.id}">—</b><span>Actual drop</span></div><div><b id="brk${s.id}">—</b><span>Breaker</span></div></div>
+ <div class="why" id="why${s.id}"></div>
+ <div class="calc" id="calc${s.id}"></div>
+</article>`).join("");
+const IDS=["isc","vmp","ser","par","voc","invw","eff","bv","vac","gridA","safe","pv156",...STEPS.flatMap(s=>["len"+s.id,"vd"+s.id])];
+const KEY="solarVDI2";
+try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){IDS.forEach(k=>{if(sv[k]!=null){if(k==="safe"||k==="pv156")$(k).checked=sv[k];else $(k).value=sv[k]}});S.unit=sv.unit||"m";S.mat=sv.mat||"cu";S.std=sv.std||"iec"}}catch(e){}
+function seg(id,key){const el=$(id);const set=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[key])));el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;set();calc()});set()}
+seg("unit","unit");seg("mat","mat");seg("std","std");
+const R={},B={};
+function v(id){return parseFloat($(id).value)}
+function calc(){
+ const m=$("safe").checked?1.25:1,mt=m>1?" × 1.25":"";
+ try{const o={unit:S.unit,mat:S.mat,std:S.std};IDS.forEach(k=>o[k]=(k==="safe"||k==="pv156")?$(k).checked:$(k).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+ document.querySelectorAll(".u").forEach(e=>e.textContent=S.unit);
+ const pvA=v("isc")*v("par"),pvV=v("vmp")*v("ser");
+ const batA=v("invw")/(v("bv")*v("eff")/100),loadA=v("invw")/v("vac");
+ $("dpv").innerHTML=`Array: <b>${n(pvV,1)} V</b> (Vmp × series), <b>${n(pvA,1)} A</b> (Isc × strings), string Voc <b>${n(v("voc")*v("ser"),1)} V</b>`;
+ $("dbat").innerHTML=`Battery current at full power: ${n(v("invw"))} ÷ (${n(v("bv"))} × ${n(v("eff"))}%) = <b>${n(batA,1)} A</b>`;
+ $("dac").innerHTML=`Load current at full output: ${n(v("invw"))} ÷ ${n(v("vac"))} = <b>${n(loadA,1)} A</b>`;
+ const base={pv:[pvA,pvV,"Isc × strings"],bat:[batA,v("bv"),"W ÷ (battery V × eff.)"],grid:[v("gridA"),v("vac"),"max AC input"],load:[loadA,v("vac"),"W ÷ AC V"]};
+ const STD={iec:[6,10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630],nec:[15,20,25,30,35,40,45,50,60,70,80,90,100,110,125,150,175,200,225,250,300,350,400,450,500,600]}[S.std];
+ const p156=$("pv156").checked,vocS=v("voc")*v("ser");
+ const BK=[
+  {k:"pvb",name:"PV breaker",run:"Solar panels → Hybrid inverter",dc:1,A:pvA,f:p156?1.5625:1.25,src:`Isc ${n(v("isc"),2)} A × ${n(v("par"))} string${v("par")>1?"s":""} = ${n(pvA,1)} A (total short-circuit current)`,volt:`DC, rated above string Voc ${n(vocS,1)} V`,steps:"Steps 1 and 2"},
+  {k:"bb",name:"Battery breaker",run:"Hybrid inverter → Battery",dc:1,A:batA,f:1.25,src:`${n(v("invw"))} W ÷ (${n(v("bv"))} V × ${n(v("eff"))}%) = ${n(batA,1)} A`,volt:`DC, rated above ${n(Math.ceil(v("bv")*1.15))} V (battery full-charge voltage)`,steps:"Steps 3 and 4"},
+  {k:"gb",name:"Grid breaker",run:"Grid → Hybrid inverter",dc:0,A:v("gridA"),f:1.25,src:`Max AC input current ${n(v("gridA"),1)} A`,volt:`AC ${n(v("vac"))} V, 2-pole`,steps:"Step 5"},
+  {k:"lb",name:"Load breaker",run:"Hybrid inverter → Load",dc:0,A:loadA,f:1.25,src:`${n(v("invw"))} W ÷ ${n(v("vac"))} V = ${n(loadA,1)} A`,volt:`AC ${n(v("vac"))} V, 2-pole`,steps:"Step 6"}];
+ BK.forEach(b=>{b.need=b.A*b.f;b.size=(b.A>0&&isFinite(b.need))?(STD.find(x=>x>=b.need)||null):null;B[b.k]=b});
+ $("brks").innerHTML=BK.map(b=>`<article class="bk ${b.dc?"dc":"ac"}"><div class="sh"><h3>${b.name}</h3><span class="tag" style="background:${b.dc?"var(--cu2)":"var(--ac2)"};color:${b.dc?"var(--cu)":"var(--ac)"}">${b.dc?"DC":"AC"}</span></div>
+  <div class="ln">${b.run}</div>
+  <div class="amp">${b.size?b.size+"<small>A</small>":(b.A>0?"Over "+STD[STD.length-1]+" A":"—")}</div>
+  <div class="ln">Current: <b>${b.src}</b></div>
+  <div class="ln">Breaker: ${n(b.A,1)} × ${b.f===1.25?"1.25":"1.25 × 1.25"} = <b>${n(b.need,1)} A</b> → next standard size <b>${b.size?b.size+" A":"—"}</b></div>
+  <div class="ln">Type: <b>${b.volt}</b></div>
+  <div class="ln">Protects the wire in ${b.steps}</div></article>`).join("");
+ $("blist").innerHTML=BK.map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"}</td><td class="r">${b.size?b.size+" A":"—"}</td><td>${b.volt}</td></tr>`).join("");
+ const SB={pv:"pvb",bat:"bb",grid:"gb",load:"lb"};
+ const tab=T[S.mat];const rows=[];
+ STEPS.forEach(s=>{
+  const [A0,V,src]=base[s.k];const A=A0*m;const L=v("len"+s.id),P=v("vd"+s.id);
+  const Lft=S.unit==="m"?L*3.28084:L;const id=s.id;
+  const ok=A>0&&V>0&&L>0&&P>0&&isFinite(A)&&isFinite(V);
+  if(!ok){$("awg"+id).textContent="—";$("mm"+id).textContent="";["cur","vdi","act"].forEach(k=>$(k+id).textContent="—");$("why"+id).className="why";$("why"+id).textContent="Fill in the values above.";$("calc"+id).textContent="";R[id]=null;return}
+  const vdi=A*Lft/(V*P);
+  const bk=B[SB[s.k]],bs=bk&&bk.size?bk.size:0;
+  $("brk"+id).textContent=bs?bs+" A":"—";
+  const iV=tab.findIndex(r=>r[2]>=vdi),iA0=tab.findIndex(r=>r[3]>=A),iB=tab.findIndex(r=>r[3]>=Math.max(A,bs));const iA=iB;
+  $("cur"+id).textContent=n(A,1)+" A";$("vdi"+id).textContent=n(vdi);
+  $("calc"+id).textContent=`VDI = (${n(A,1)} A × ${n(Lft,1)} ft) ÷ (${n(V,1)} V × ${n(P)}) = ${n(vdi)} · current = ${src}${mt}`;
+  const w=$("why"+id);
+  if(iV<0||iA<0){$("awg"+id).innerHTML="Over 4/0";$("mm"+id).textContent="";$("act"+id).textContent="—";w.className="why bad";
+   w.textContent=iV<0?`VDI ${n(vdi)} is beyond the table. Shorten the run, raise the voltage, allow more drop, or run parallel cables.`:`${n(Math.max(A,bs),1)} A is beyond a single 4/0 wire. Use parallel cables or split the load.`;R[id]={t:"Over 4/0",mm:"",L,Lft};rows.push([s,R[id]]);return}
+  const i=Math.max(iV,iA),r=tab[i];
+  {const cr=10+(i/(tab.length-1))*20;$("core"+id).setAttribute("r",cr);$("core"+id).setAttribute("fill",S.mat==="cu"?"#d9793f":"#b9c3cd");$("ins"+id).setAttribute("r",cr+5+cr*.12);$("hl"+id).setAttribute("r",Math.max(3,cr*.3));$("hl"+id).setAttribute("cx",40-cr*.35);$("hl"+id).setAttribute("cy",40-cr*.35)}
+  $("awg"+id).innerHTML=`${r[0]}<small>AWG</small>`;$("mm"+id).textContent=`≈ ${r[1]} mm² ${S.mat==="cu"?"copper":"aluminum"}`;
+  $("act"+id).textContent=n(A*Lft/(V*r[2]))+"%";
+  w.className="why";
+  w.textContent=iV>=iA?`Sized by voltage drop: wire VDI ${r[2]} ≥ ${n(vdi)}. Rated ${r[3]} A, protected by the ${bs} A ${bk.name.toLowerCase()}.`:iB>iA0?`Sized by breaker: the ${bs} A ${bk.name.toLowerCase()} needs wire rated at least ${bs} A, so ${r[0]} AWG (rated ${r[3]} A). Voltage drop alone needs ${tab[iV][0]} AWG.`:`Sized by current: voltage drop only needs ${tab[iV][0]} AWG, but ${n(A,1)} A needs ${r[0]} AWG (rated ${r[3]} A).`;
+  R[id]={t:r[0]+" AWG",mm:"≈ "+r[1]+" mm²",L,Lft};rows.push([s,R[id]]);
+ });
+ const u=S.unit;
+ $("list").innerHTML=rows.map(([s,x])=>{const buy=Math.ceil(x.L*2*1.1*2)/2;return`<tr><td>${s.id}</td><td>${s.from} → ${s.to}</td><td>${x.t} <span class="mut">${x.mm}</span></td><td class="r">${n(x.L,1)} ${u}</td><td class="r">${n(buy,1)} ${u}</td></tr>`}).join("");
+ STEPS.forEach(s=>{const el=$("sub-s"+s.id);if(el)el.textContent=R[s.id]?R[s.id].t:"—"});
+ const sb=$("sub-brk");if(sb)sb.textContent=BK.map(b=>b.size||"—").join(" · ")+" A";
+ draw();
+}
+const NODES={pv:["Solar panels","dc"],pvb:["PV breaker","brk"],inv:["Hybrid inverter","inv"],grid:["Grid","ac"],load:["Load","ac"],bb:["Battery breaker","brk"],bat:["Battery","dc"]};
+const WIDE={pv:[.075,.5],pvb:[.3,.5],inv:[.54,.5],grid:[.54,.13],load:[.89,.5],bb:[.54,.87],bat:[.84,.87]};
+const NAR={pv:[.22,.06],pvb:[.22,.25],grid:[.78,.25],inv:[.5,.5],load:[.78,.75],bb:[.22,.75],bat:[.22,.94]};
+const svg=$("map");
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const P=W>=900?WIDE:NAR,bw=Math.min(132,W*.4);
+ const pos=k=>[P[k][0]*W,P[k][1]*H];
+ let h=`<defs><filter id="ds" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#12202f" flood-opacity=".18"/></filter></defs>`;
+ STEPS.forEach(s=>{const[a,b]=[pos(s.a),pos(s.b)];const c=s.ac?"var(--ac)":"var(--cu)";h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".9"/><line class="flow" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`});
+ for(const k in NODES){const[x,y]=pos(k),[t0,kind]=NODES[k];const sz=B[k]&&B[k].size?B[k].size+" A":"";const t=t0;const w=kind==="inv"?bw+20:bw,hh=kind==="inv"?62:sz?54:46;
+  const fill=kind==="inv"?"var(--ink)":"var(--sf)",tc=kind==="inv"?"var(--bg)":"var(--ink)";
+  const st=kind==="brk"?`stroke="var(--mut)" stroke-dasharray="5 4"`:kind==="ac"?`stroke="var(--ac)"`:kind==="dc"?`stroke="var(--cu)"`:`stroke="none"`;
+  h+=`<rect x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="12" fill="${fill}" ${st} stroke-width="2" filter="url(#ds)"/><text x="${x}" y="${sz?y-3:y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${tc}">${t}</text>${sz?`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--cu)">${sz}</text>`:""}`}
+ STEPS.forEach(s=>{const[a,b]=[pos(s.a),pos(s.b)];const tt=P===WIDE?.5:s.b==="inv"?.4:s.a==="inv"?.6:.5,mx=a[0]+(b[0]-a[0])*tt,my=a[1]+(b[1]-a[1])*tt;const lab=`${s.id} · ${R[s.id]?R[s.id].t:"—"}`;const tw=lab.length*7.6+18;const c=s.ac?"var(--ac)":"var(--cu)";
+  h+=`<g class="e" data-s="${s.id}"><rect x="${mx-tw/2}" y="${my-14}" width="${tw}" height="28" rx="14" fill="${c}"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">${lab}</text></g>`});
+ svg.innerHTML=h;
+}
+svg.addEventListener("click",e=>{const g=e.target.closest("g.e");if(g)show("s"+g.dataset.s)});
+const TABS=[["ov","Overview","map"],["sys","System","settings"],...STEPS.map(s=>["s"+s.id,"Step "+s.id,s.from.replace("Hybrid ","")+" → "+s.to.replace("Hybrid ","")]),["brk","Breakers","sizes"],["list","Wire list","to buy"]];
+$("tabs").innerHTML=TABS.map(([k,t,sub])=>`<button type="button" role="tab" id="tab-${k}" data-go="${k}" aria-selected="false"><span>${t}</span><small id="sub-${k}">${sub}</small></button>`).join("");
+let cur="ov";
+function show(k){
+ if(!TABS.some(t=>t[0]===k))k="ov";cur=k;
+ const step=k[0]==="s"&&k!=="sys";
+ document.querySelectorAll(".tp").forEach(p=>p.hidden=!(p.dataset.t===k||(step&&p.dataset.t==="steps")));
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.go===k)));
+ if(step){const i=+k.slice(1);document.querySelectorAll(".st").forEach(a=>a.classList.toggle("on",a.id===k));
+  $("spn").innerHTML=`<button type="button" data-go="${i>1?"s"+(i-1):"sys"}">← ${i>1?"Step "+(i-1):"System"}</button><button type="button" class="go" data-go="${i<6?"s"+(i+1):"brk"}">Next: ${i<6?"Step "+(i+1):"Breakers"} →</button>`}
+ $("tab-"+k).scrollIntoView({block:"nearest",inline:"nearest"});
+ try{localStorage.setItem(KEY+"tab",k)}catch(e){}
+ if(k==="ov")requestAnimationFrame(draw);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)});
+$("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=TABS.findIndex(t=>t[0]===cur);const j=(i+(e.key==="ArrowRight"?1:-1)+TABS.length)%TABS.length;show(TABS[j][0]);$("tab-"+TABS[j][0]).focus()});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+$("f").addEventListener("input",calc);
+let t0="ov";try{t0=localStorage.getItem(KEY+"tab")||"ov"}catch(e){}
+show(t0);
+$("copy").addEventListener("click",async()=>{const txt=[...$("list").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");try{const bt=[...$("blist").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");await navigator.clipboard.writeText("WIRES\nStep | Run | Wire | One-way | To buy\n"+txt+"\n\nBREAKERS\nBreaker | Type | Size | Voltage rating\n"+bt);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Copy blocked"}setTimeout(()=>$("copy").textContent="Copy list",1500)});
+calc();
+}
+</script>
+</body>
+</html>
