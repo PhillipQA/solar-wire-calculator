@@ -379,7 +379,7 @@ const DEF={
  dspd:{n:"DC SPD",w:100,h:74,ports:{l:[.5,1,"dspd"]},p:()=>{const need=gv("voc",52)*gv("ser",6)*1.2;return{u:[500,600,800,1000,1200,1500].find(x=>x>=need)||1500}}},
  aspd:{n:"AC SPD",w:100,h:74,ports:{l:[.5,1,"aspd"]},p:()=>({u:275})},
  gen:{n:"Generator",w:104,h:80,ports:{o:[0,.5,"gen"]},p:()=>({w:gv("genw",5000),tank:25,fuel:25,mode:"auto",trip:false})},
- ats:{n:"ATS",w:112,h:80,ports:{u:[.3,0,"ac","GRID"],g:[1,.5,"ac","GEN"],o:[.5,1,"ac","OUT"]},p:()=>({})},
+ ats:{n:"ATS",w:112,h:80,ports:{u:[.3,0,"ac","IN I"],g:[1,.5,"ac","IN II"],o:[.5,1,"ac","OUT"]},p:()=>({})},
  house:{n:"House",w:100,h:84,ports:{i:[0,.5,"load"]},p:()=>({load:1500})}};
 const AC=new Set(["gin","aout","load","ac","aspd","gen"]);
 function icon(t,c){const p=c?c.p:{};
@@ -387,7 +387,7 @@ function icon(t,c){const p=c?c.p:{};
  if(t==="dcb"||t==="acb"){const on=!p.trip;return`<svg class="ic" viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4" fill="var(--card)" stroke="${t==="dcb"?"var(--cu)":"var(--ac)"}" stroke-width="2.2"/><rect x="15" y="${on?8:22}" width="10" height="10" rx="2" fill="${on?"var(--ok)":"var(--bad)"}"/><text x="20" y="34" font-size="7" font-weight="800" text-anchor="middle" fill="currentColor">${t==="dcb"?"DC":"AC"}</text></svg>`}
  if(t==="dspd"||t==="aspd")return`<svg class="ic" viewBox="0 0 40 40"><rect x="8" y="3" width="24" height="34" rx="4" fill="var(--card)" stroke="${t==="dspd"?"var(--cu)":"var(--ac)"}" stroke-width="2.2"/><path d="M22.5 7 L13.5 21.5 H19.5 L16.5 33 L26.5 17 H20.5 Z" fill="#ffb400" stroke="#b97800" stroke-width=".8" stroke-linejoin="round"/></svg>`;
  if(t==="gen"){const on=c&&c._run;return`<svg class="ic" viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="22" rx="4" fill="${on?"#ffb400":"var(--card)"}" stroke="currentColor" stroke-width="2.2"/><circle cx="15" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 14v12M9 20h12" stroke="currentColor" stroke-width="1.4"/><text x="28" y="24" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor">G</text><circle cx="10" cy="34" r="2.5" fill="currentColor"/><circle cx="30" cy="34" r="2.5" fill="currentColor"/></svg>`}
- if(t==="ats"){const ps=c?c._pos:"grid";return`<svg class="ic" viewBox="0 0 40 40"><rect x="3" y="5" width="34" height="30" rx="4" fill="var(--card)" stroke="var(--ac)" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="30" cy="20" r="2.6" fill="currentColor"/><circle cx="20" cy="30" r="2.6" fill="currentColor"/><path d="M20 30 L${ps==="gen"?"30 20":ps==="grid"?"12 12":"25 13"}" stroke="${ps==="none"?"var(--bad)":"var(--ok)"}" stroke-width="3" stroke-linecap="round"/></svg>`}
+ if(t==="ats"){const ps0=c?c._pos:"I";const ps=ps0==="I"||ps0==="grid"?"grid":ps0==="II"||ps0==="gen"?"gen":"none";return`<svg class="ic" viewBox="0 0 40 40"><rect x="3" y="5" width="34" height="30" rx="4" fill="var(--card)" stroke="var(--ac)" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="30" cy="20" r="2.6" fill="currentColor"/><circle cx="20" cy="30" r="2.6" fill="currentColor"/><path d="M20 30 L${ps==="gen"?"30 20":ps==="grid"?"12 12":"25 13"}" stroke="${ps==="none"?"var(--bad)":"var(--ok)"}" stroke-width="3" stroke-linecap="round"/></svg>`}
  if(t==="inv")return`<svg class="ic" viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="28" rx="5" fill="#2a3a4f" stroke="#4a5e78"/><path d="M8 20 q3 -8 6 0 t6 0 t6 0 t6 0" stroke="#ffb400" stroke-width="2.4" fill="none"/></svg>`;
  if(t==="bat"){const s=Math.max(0,Math.min(100,p.soc??80));const col=s<25?"var(--bad)":s<50?"#ffb400":"var(--ok)";return`<svg class="ic" viewBox="0 0 40 40"><rect x="4" y="11" width="29" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="33" y="16" width="4" height="9" rx="1" fill="currentColor"/><rect x="6.5" y="13.5" width="${24*s/100}" height="14" rx="1.5" fill="${col}"/></svg>`}
  if(t==="grid")return`<svg class="ic" viewBox="0 0 40 40"><path d="M20 3 L12 37 M20 3 L28 37 M15 26 H25 M16.5 17 H23.5 M7 10 H33 M7 10 v4 M33 10 v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
@@ -397,7 +397,7 @@ const KEY="solarSim1";
 let S={comps:[],wires:[],seq:1,t:360,run:true,spd:10,cyc:true,sun:80,grid:true,sw:50,cut:20,onGrid:false,cutOff:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.comps))S=Object.assign(S,s)}catch(e){}
 S.comps=S.comps.filter(c=>DEF[c.type]);
-let LOG=[],sel=null,pend=null,drag=null,R=null,tk=0;
+let LOG=[],sel=null,pend=null,drag=null,R=null,tk=0,SIMMIN=0;
 const board=$("board"),wsvg=$("wsvg"),bwrap=$("bwrap");let SC=1;
 function fit(){const w=bwrap.clientWidth;if(!w)return;SC=clamp(w/BW,.6,1);board.style.transform=`scale(${SC})`;$("bsz").style.width=BW*SC+"px";$("bsz").style.height=BH*SC+"px"}
 const fro=new ResizeObserver(fit);fro.observe(bwrap);
@@ -448,7 +448,7 @@ function geom(){let h="";const ws=R?R.ws:{};
  ftbPos();
  if(drag&&drag.t==="wire"&&drag.cur){const a=ppos(drag.k);if(a)h+=`<path class="wire tmp" d="${wpath(a,[drag.cur[0],drag.cur[1],null])}"/>`}
  wsvg.innerHTML=h}
-function analyze(dt){
+function analyze(dt){SIMMIN+=dt;
  const ports=[];S.comps.forEach(c=>{for(const p in DEF[c.type].ports)ports.push(pk(c,p))});
  const par={};ports.forEach(k=>par[k]=k);
  const f=k=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k};
@@ -459,10 +459,15 @@ function analyze(dt){
  const gens=S.comps.filter(c=>c.type==="gen");
  gens.forEach(g=>{const run=!g.p.trip&&g.p.fuel>0&&(g.p.mode==="on"||(g.p.mode==="auto"&&!S.grid));if(run!==!!g._run&&g._init)log(run?`${cname(g)} started${!S.grid?" (grid is down)":""}.`:`${cname(g)} stopped.`);g._run=run;g._init=1});
  const gridsAll=S.comps.filter(c=>c.type==="grid");
- S.comps.filter(c=>c.type==="ats").forEach(a=>{const uN=f(pk(a,"u")),gN=f(pk(a,"g"));
-  const util=S.grid&&gridsAll.some(g=>f(pk(g,"o"))===uN),gen=gens.some(g=>g._run&&f(pk(g,"o"))===gN);
-  const pos=util?"grid":gen?"gen":"none";if(a._pos&&pos!==a._pos)log(`${cname(a)} switched to ${pos==="grid"?"grid":pos==="gen"?"generator":"no source"}.`);a._pos=pos;
-  if(pos==="grid")u(pk(a,"u"),pk(a,"o"));else if(pos==="gen")u(pk(a,"g"),pk(a,"o"))});
+ const inv0=S.comps.find(c=>c.type==="inv");
+ const srcOf=r=>{if(S.grid&&gridsAll.some(g=>f(pk(g,"o"))===r))return"grid";if(gens.some(g=>g._run&&f(pk(g,"o"))===r))return"generator";if(inv0&&S.invOn!==false&&!S.dmg&&!inv0.p.off&&f(pk(inv0,"aout"))===r)return"inverter";return null};
+ S.comps.filter(c=>c.type==="ats").forEach(a=>{const sI=srcOf(f(pk(a,"u"))),sII=srcOf(f(pk(a,"g")));
+  let pos=sI?"I":sII?"II":"none";
+  if(pos==="I"&&a._pos==="II"&&sII&&SIMMIN<(a._hold||0))pos="II";
+  if(a._pos==="I"&&pos!=="I")a._hold=SIMMIN+30;
+  a._src=pos==="I"?sI:pos==="II"?sII:null;
+  if(a._pos&&pos!==a._pos)log(`${cname(a)} switched to ${pos==="none"?"no source":`input ${pos} (${a._src})`}.`);a._pos=pos;
+  if(pos==="I")u(pk(a,"u"),pk(a,"o"));else if(pos==="II")u(pk(a,"g"),pk(a,"o"))});
  const net={};ports.forEach(k=>{const r=f(k);(net[r]=net[r]||[]).push(k)});
  const NK={};for(const r in net)NK[r]=new Set(net[r].map(kindOf));
  const E=new Set(),Wn=new Set(),bad=new Set();
@@ -530,18 +535,21 @@ function analyze(dt){
  const over=inv&&load>inv.p.w;
  if(over){E.add(`Inverter overloaded: ${n(load)} W load is above its ${n(inv.p.w)} W rating. Output is off.`);bad.add(inv.id)}
  if(inv&&S.dmg)E.add("The inverter was damaged by a surge. Select it and press Repair.");
+ const invOff=!!inv&&(S.dmg||!!inv.p.off);
  if(inv){const need=load/eff;
-  if(S.dmg){mode="Inverter damaged by surge, output off"}
+  if(invOff){mode=S.dmg?"Inverter damaged by surge, output off":"Inverter off for maintenance"}
   else if(over){mode="Inverter overload, output off"}
   else if(load===0){mode=pvCap>0?"No load, solar charging battery":"Idle";served=true}
   else if(pvCap>=need){pvUse=need;served=true;mode="Running on solar"}
   else if(batOK){pvUse=pvCap;dis=need-pvCap;served=true;mode=pvCap>0?"Solar + battery":"Running on battery"}
   else if(gridAvail){gridW=load;served=true;const nm=src==="gen"?"On generator":"On grid";mode=S.onGrid?`${nm} (battery below ${S.sw}%)`:nm}
   else{mode=cap?`Blackout: battery at ${S.cut}% cutoff`:"Blackout: no power source";if(genIn.length&&!genIn.some(g=>g._run))mode+=genIn.some(g=>g.p.fuel<=0)?" (generator out of fuel)":genIn.some(g=>g.p.trip)?" (generator tripped)":""}
-  if(!S.dmg&&cap&&soc<99.9){chg=Math.min(Math.max(0,pvCap-pvUse),cap*.5);pvUse+=chg}}
+  if(!invOff&&cap&&soc<99.9){chg=Math.min(Math.max(0,pvCap-pvUse),cap*.5);pvUse+=chg}}
  const gDirect=gridAvail||(S.grid&&HG.length&&grids.some(g=>HG.some(h=>f(pk(h,"i"))===f(pk(g,"o")))));
  let gridD=0;HG.forEach(h=>{const r0=f(pk(h,"i"));h._lit=(S.grid&&grids.some(g=>f(pk(g,"o"))===r0))||gens.some(g=>g._run&&f(pk(g,"o"))===r0);if(h._lit)gridD+=h.p.load});
- H.forEach(h=>h._lit=served&&!over&&!S.dmg);
+ H.forEach(h=>h._lit=served&&!over&&!invOff);
+ if(inv&&(invOff||over)&&HG.some(h=>h._lit))mode+=" · house on grid bypass";
+ S.invOn=!!inv&&!invOff&&!over&&(pvCap>0||(cap>0&&!S.cutOff)||gridAvail);
  S.comps.filter(c=>c.type==="house"&&!H.includes(c)&&!HG.includes(c)).forEach(h=>h._lit=false);
  const genLoad=src==="gen"?gridW:0;
  gens.forEach(g=>{g._load=0});
@@ -552,7 +560,7 @@ function analyze(dt){
  const Vpv=valid.length?valid.reduce((s,x)=>s+x.vmp,0)/valid.length:1;
  const Ipv=valid.length?pvUse/Vpv:0;const Istr=valid.length?Ipv/valid.length:0;
  const Ibat=B.length?Math.abs(dis-chg)/Vb:0;
- const Igrid=gridW/vac,Iout=served&&!over&&!S.dmg?load/vac:0;
+ const Igrid=gridW/vac,Iout=served&&!over&&!invOff?load/vac:0;
  const role=r=>!inv?null:r===N.pv?"pv":r===N.bat?"bat":r===N.gin?"gin":r===N.out?"out":null;
  const roleI={pv:Ipv,bat:Ibat,gin:Igrid,out:Iout};const roleV={pv:Vpv,bat:Vb,gin:vac,out:vac};
  const ws={};
@@ -576,7 +584,7 @@ function analyze(dt){
   const wires=S.wires.filter(w=>f(w.a)===r||(c.p.trip&&f(w.a)===f(pk(c,"b"))));const isSpd=w=>[w.a,w.b].some(k=>{const x=cById(+k.split(".")[0]);return x&&(x.type==="dspd"||x.type==="aspd")});const small=wires.filter(w=>!isSpd(w)&&AW(w.g)[3]<c.p.r);
   if(small.length)Wn.add(`${cname(c)} is ${c.p.r} A but a wire on it is only rated ${Math.min(...small.map(w=>AW(w.g)[3]))} A. The breaker won't protect that wire.`);
   if(c.p.trip)Wn.add(`${cname(c)} is tripped. Select it and press Reset.`)});
- return{E:[...E],W:[...Wn],bad,ws,bs,spdOK,gridConn,src,pvCap:pvUse,pvAvail:pvCap,load:served&&!over&&!S.dmg?load:0,loadSet:load,soc,cap,chg,dis,gridW:gridW+gridD,mode,inv,N,valid,role,Vb,vac,f};
+ return{E:[...E],W:[...Wn],bad,ws,bs,spdOK,gridConn,src,pvCap:pvUse,pvAvail:pvCap,load:served&&!over&&!invOff?load:0,loadSet:load,soc,cap,chg,dis,gridW:gridW+gridD,mode,inv,N,valid,role,Vb,vac,f};
 }
 function tick(dt){R=analyze(dt);render()}
 function render(){
@@ -592,8 +600,8 @@ function render(){
   else if(c.type==="house")t=`${n(c.p.load)} W · ${c._lit?"on":"dark"}`;
   else if(c.type==="dspd"||c.type==="aspd")t=`${n(c.p.u)} V · ${r.spdOK.has(c.id)?"active":r.bad.has(c.id)?"wrong rating":"not wired"}`;
   else if(c.type==="gen")t=c.p.trip?"OVERLOAD":c.p.fuel<=0?"NO FUEL":c._run?`${n(c._load||0)} W · ${n(c.p.fuel,1)} L`:`off · ${n(c.p.fuel,1)} L`;
-  else if(c.type==="ats")t=c._pos==="grid"?"on GRID":c._pos==="gen"?"on GENERATOR":"no source";
-  if(c.type==="inv"&&S.dmg)t="DAMAGED";
+  else if(c.type==="ats")t=c._pos==="I"||c._pos==="II"?`on ${c._pos} · ${c._src}`:"no source";
+  if(c.type==="inv"&&S.dmg)t="DAMAGED";else if(c.type==="inv"&&c.p.off)t="OFF";
   el.querySelector(".sv").textContent=t});
  geom();
  $("r-pv").textContent=n(r.pvCap)+" W";$("r-ld").textContent=n(r.load)+" W";$("r-gd").textContent=n(r.gridW)+" W";$("r-gd2").textContent=r.src==="gen"?"From generator":"From grid";
@@ -613,12 +621,13 @@ function buildInsp(){const el=$("insp");
   (SPEC[c.type]||[]).forEach(([k,l,st])=>{h+=`<label for="ip-${k}">${l}</label><input id="ip-${k}" data-k="${k}" type="number" step="${st}" value="${+(+c.p[k]).toFixed(2)}">`});
   if(c.type==="inv")h+=`<p class="sm mut" style="margin:6px 0 0">Check the PV voltage limits in your inverter's datasheet.</p>`;
   if(c.type==="gen")h+=`<label for="ip-mode">Start mode</label><select id="ip-mode">${[["auto","Auto: starts when the grid goes down"],["on","Always on"],["off","Off"]].map(([v,t])=>`<option value="${v}"${c.p.mode===v?" selected":""}>${t}</option>`).join("")}</select>`;
-  if(c.type==="ats")h+=`<p class="sm mut" style="margin:6px 0 0">Wire the grid to GRID, the generator to GEN, and OUT to the grid breaker and the inverter's GRID IN. It uses the grid when it's on and switches to the generator in a blackout.</p>`;
+  if(c.type==="ats")h+=`<p class="sm mut" style="margin:6px 0 0">Input I is the preferred source, input II the backup. Grid + generator: grid on I, generator on II, OUT to the inverter's GRID IN. Bypass: inverter LOAD on I, grid on II, OUT to the house breaker. It waits 30 minutes before switching back to I.</p>`;
   if(c.type==="dspd"||c.type==="aspd")h+=`<p class="sm mut" style="margin:6px 0 0">Wire it to the line it protects. It carries no current until a surge hits, then sends the surge to ground.</p>`;
   if(c.type==="house")h+=`<div class="chips">${[["Lights + fans",300],["Fridge + TV",800],["Water pump",1100],["Aircon",1500],["Whole house",3500]].map(([t,w])=>`<button type="button" data-ld="${w}">${t} ${w} W</button>`).join("")}</div>`;
   if(c.type==="dcb"||c.type==="acb")h+=`<label for="ip-r">Rating (A)</label><select id="ip-r">${RAT.map(x=>`<option value="${x}"${x===c.p.r?" selected":""}>${x} A</option>`).join("")}</select>`;
   h+=`<div class="live" id="ilive"></div><div class="row2">`;
   if(c.type==="inv"&&S.dmg)h+=`<button type="button" class="ib pri" id="ip-fix">Repair inverter</button>`;
+  if(c.type==="inv")h+=`<button type="button" class="ib" id="ip-ioff">${c.p.off?"Turn inverter on":"Turn off (maintenance)"}</button>`;
   if(c.type==="gen")h+=`<button type="button" class="ib pri" id="ip-fuel">Refuel</button>${c.p.trip?`<button type="button" class="ib pri" id="ip-grst">Reset generator</button>`:""}`;
   if(c.type==="dcb"||c.type==="acb")h+=`<button type="button" class="ib pri" id="ip-tg">${c.p.trip?"Reset (turn on)":"Turn off"}</button>`;
   h+=`<button type="button" class="ib" id="ip-del">Delete</button></div>`;el.innerHTML=h;
@@ -628,6 +637,7 @@ function buildInsp(){const el=$("insp");
   if($("ip-mode"))$("ip-mode").addEventListener("change",e=>{c.p.mode=e.target.value;tick(0);save()});
   if($("ip-fuel"))$("ip-fuel").addEventListener("click",()=>{c.p.fuel=c.p.tank;log(`${cname(c)} refueled (${n(c.p.tank)} L).`);tick(0);save()});
   if($("ip-grst"))$("ip-grst").addEventListener("click",()=>{c.p.trip=false;log(`${cname(c)} reset.`);buildInsp();tick(0);save()});
+  if($("ip-ioff"))$("ip-ioff").addEventListener("click",()=>{c.p.off=!c.p.off;log(c.p.off?"Inverter turned off for maintenance.":"Inverter turned back on.");buildInsp();tick(0);save()});
   if($("ip-fix"))$("ip-fix").addEventListener("click",()=>{S.dmg=false;log("Inverter repaired.");buildInsp();tick(0);save()});
   if($("ip-tg"))$("ip-tg").addEventListener("click",()=>{c.p.trip=!c.p.trip;log(`${cname(c)} turned ${c.p.trip?"off":"on"}.`);buildInsp();tick(0);save()});
  }else{const w=S.wires.find(x=>x.id===sel.id);if(!w){sel=null;return buildInsp()}const ca=cById(+w.a.split(".")[0]),cb=cById(+w.b.split(".")[0]);
@@ -660,7 +670,7 @@ function liveInsp(){const el=$("ilive");if(!el||!sel)return;
   else if(c.type==="house")el.innerHTML=`<div>Power: <b>${c._lit?"On":"Off"}</b></div>`;
   else if(c.type==="inv")el.innerHTML=`<div>Mode: <b>${esc(R.mode)}</b></div>`;
   else if(c.type==="gen")el.innerHTML=`<div>State: <b>${c.p.trip?"Tripped (overload)":c.p.fuel<=0?"Out of fuel":c._run?"Running":"Off"}</b></div><div>Load: <b>${n(c._load||0)} W</b> of ${n(c.p.w)} W</div><div>Fuel: <b>${n(c.p.fuel,1)} L</b> of ${n(c.p.tank)} L</div>`;
-  else if(c.type==="ats")el.innerHTML=`<div>Switched to: <b>${c._pos==="grid"?"Grid":c._pos==="gen"?"Generator":"No source"}</b></div>`;
+  else if(c.type==="ats")el.innerHTML=`<div>Switched to: <b>${c._pos==="I"||c._pos==="II"?`input ${c._pos} (${c._src})`:"No source"}</b></div>`;
   else el.innerHTML="";
   if(c.type==="bat"&&document.activeElement!==$("ip-soc")&&$("ip-soc"))$("ip-soc").value=n(c.p.soc)}}
 // palette
@@ -724,16 +734,16 @@ $("clr").addEventListener("click",()=>{if(!clrArm){clrArm=1;$("clr").textContent
 function clearBoard(){S.comps.forEach(c=>$("c"+c.id)?.remove());S.comps=[];S.wires=[];sel=null;pend=null;buildInsp()}
 function example(){clearBoard();
  const P=[];for(let i=0;i<6;i++)P.push(addComp("panel",16+i*106,16));
- const g=addComp("grid",880,16),gn=addComp("gen",880,140),at=addComp("ats",740,150),ga=addComp("acb",560,150),iv=addComp("inv",432,250),pb=addComp("dcb",196,270),bb=addComp("dcb",440,420),bt=addComp("bat",640,436),la=addComp("acb",690,282),hs=addComp("house",868,270);
+ const g=addComp("grid",880,16),gn=addComp("gen",880,140),at=addComp("ats",740,150),ga=addComp("acb",560,150),iv=addComp("inv",432,250),pb=addComp("dcb",196,270),bb=addComp("dcb",430,440),bt=addComp("bat",600,470),la=addComp("acb",740,350),hs=addComp("house",880,340),a2=addComp("ats",640,250);
  const ds=addComp("dspd",300,150),as=addComp("aspd",700,18);
  pb.p.r=20;bb.p.r=200;ga.p.r=50;la.p.r=40;
  for(let i=5;i>0;i--)connect(pk(P[i],"o"),pk(P[i-1],"o"),"12",1.5);
  connect(pk(P[0],"o"),pk(pb,"a"),"12",10);connect(pk(pb,"b"),pk(iv,"pv"),"12",1);
  connect(pk(iv,"bat"),pk(bb,"a"),"3/0",1);connect(pk(bb,"b"),pk(bt,"t"),"3/0",.5);
  connect(pk(g,"o"),pk(at,"u"),"8",10);connect(pk(gn,"o"),pk(at,"g"),"8",5);connect(pk(at,"o"),pk(ga,"b"),"8",1);connect(pk(ga,"a"),pk(iv,"gin"),"8",1);
- connect(pk(iv,"aout"),pk(la,"a"),"8",1);connect(pk(la,"b"),pk(hs,"i"),"8",5);
+ connect(pk(iv,"aout"),pk(a2,"u"),"8",1);connect(pk(at,"u"),pk(a2,"g"),"8",2);connect(pk(a2,"o"),pk(la,"a"),"8",1);connect(pk(la,"b"),pk(hs,"i"),"8",5);
  connect(pk(ds,"l"),pk(pb,"b"),"10",.5);connect(pk(as,"l"),pk(ga,"a"),"10",.5);
- log("Example loaded: 6 panels in series, breakers, DC and AC SPDs, hybrid inverter, battery, grid with ATS and generator, and house.")}
+ log("Example loaded: 6 panels in series, breakers, DC and AC SPDs, hybrid inverter, battery, grid + generator ATS, bypass ATS (inverter or grid to the house), and house.")}
 $("ex").addEventListener("click",()=>{example();tick(0);save()});
 // boot
 S.comps.forEach(mkComp);if(!S.comps.length)example();
@@ -784,6 +794,7 @@ setInterval(()=>{if(sec.hidden||drag)return;
   <p class="sm mut">Drop devices onto the DIN rails, then drag from screw to screw to run a wire (or tap one screw, then another). Cables enter through the glands at the bottom. Wire colors are picked for you (red +, black −, brown L, blue N, green-yellow ground) and you can change them. The checklist on the right updates as you wire.</p>
   <div class="pbbar">
     <div class="grp"><label class="sm" style="margin:0;display:flex;gap:8px;align-items:center">PV strings <select id="pb-str"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+    <div class="grp sm mut" style="max-width:420px">ATS: input I is the main source, II the backup. Grid + generator ATS feeds the inverter; the bypass ATS picks inverter output or grid for the house.</div>
     <div class="grp"><button type="button" class="ib pri" id="pb-on">Power on</button></div>
     <div class="grp"><button type="button" class="ib" id="pb-ex">Load example</button><button type="button" class="ib" id="pb-clr">Clear panel</button></div>
   </div>
@@ -811,7 +822,7 @@ const DEV={
  dspd:{n:"DC SPD",m:2,k:"dc",spd:1,t:[["p","t",.5,"+"],["m","t",1.5,"-"],["e","b",1,"PE"]]},
  acb:{n:"AC breaker",m:2,k:"ac",poles:[["a1","b1"],["a2","b2"]],t:[["a1","t",.5,"L"],["a2","t",1.5,"N"],["b1","b",.5,"L"],["b2","b",1.5,"N"]]},
  aspd:{n:"AC SPD",m:2,k:"ac",spd:1,t:[["l","t",.5,"L"],["n","t",1.5,"N"],["e","b",1,"PE"]]},
- ats:{n:"ATS",m:4,k:"ac",t:[["gl","t",.5,"L","GRID L"],["gn","t",1.5,"N","GRID N"],["xl","t",2.5,"L","GEN L"],["xn","t",3.5,"N","GEN N"],["ol","b",1.5,"L","OUT L"],["on","b",2.5,"N","OUT N"]],sw:{grid:[["gl","ol"],["gn","on"]],gen:[["xl","ol"],["xn","on"]]}}};
+ ats:{n:"ATS",m:4,k:"ac",t:[["gl","t",.5,"L","I L"],["gn","t",1.5,"N","I N"],["xl","t",2.5,"L","II L"],["xn","t",3.5,"N","II N"],["ol","b",1.5,"L","OUT L"],["on","b",2.5,"N","OUT N"]],sw:{I:[["gl","ol"],["gn","on"]],II:[["xl","ol"],["xn","on"]]}}};
 const COL={red:["#d62828","Red"],black:["#1d1d1f","Black"],brown:["#7a4a24","Brown"],blue:["#1f5fd1","Blue"],gy:["#2e9e44","Green-yellow"]};
 const KEY="solarPanel1";
 const sv=x=>{const e=document.getElementById(x);const v=e?parseInt(e.value):1;return v>0?Math.min(4,v):1};
@@ -847,7 +858,7 @@ function devSvg(d){const D=DEV[d.type],w=D.m*MOD,x=RX+d.slot*MOD,y=RAILS[d.rail]
  else if(d.type==="dfuse"){h+=`<rect x="6" y="44" width="${w-12}" height="66" rx="4" fill="#dfe2e6" stroke="#b9bfc7"/><circle cx="${w/2}" cy="64" r="9" fill="#9aa1aa"/><path d="M${w/2-5} 64h10" stroke="#fff" stroke-width="2"/><text x="${w/2}" y="100" font-size="7.5" font-weight="800" text-anchor="middle" fill="#334">FUSE</text>`}
  else if(d.type==="dspd"||d.type==="aspd"){h+=`<rect x="${w/2-14}" y="52" width="28" height="16" rx="3" class="led" fill="#7fd99c"/><text x="${w/2}" y="88" font-size="9" font-weight="800" text-anchor="middle" fill="#334">SPD</text><text x="${w/2}" y="102" font-size="8" font-weight="700" text-anchor="middle" fill="#667">${d.type==="dspd"?"DC Type 2":"AC Type 2"}</text><path d="M${w/2+2} 106 l-6 9 h5 l-3 7 l8 -10 h-5 z" fill="#ffb400"/>`}
  else if(d.type==="ats"){h+=`<rect x="8" y="44" width="${w-16}" height="70" rx="6" fill="#e6e9ed" stroke="#b9bfc7"/><circle cx="${w/2}" cy="78" r="18" fill="#2b2f36"/><rect x="${w/2-3}" y="62" width="6" height="18" rx="2" fill="#ffb400"/><text x="${w/2-34}" y="66" font-size="9" font-weight="800" text-anchor="middle" fill="#334">I</text><text x="${w/2}" y="56" font-size="8" font-weight="800" text-anchor="middle" fill="#334">0</text><text x="${w/2+34}" y="66" font-size="9" font-weight="800" text-anchor="middle" fill="#334">II</text>
-  <text x="${w/2-34}" y="104" font-size="7.5" font-weight="800" text-anchor="middle" fill="#334">GRID</text><text x="${w/2+34}" y="104" font-size="7.5" font-weight="800" text-anchor="middle" fill="#334">GEN</text><circle class="led" cx="${w/2-34}" cy="88" r="4" fill="#9aa1aa"/><circle cx="${w/2+34}" cy="88" r="4" fill="#9aa1aa"/><text x="${w/2}" y="122" font-size="8" font-weight="800" text-anchor="middle" fill="#334">ATS</text>`}
+  <text x="${w/2-34}" y="104" font-size="7.5" font-weight="800" text-anchor="middle" fill="#334">MAIN</text><text x="${w/2+34}" y="104" font-size="7.5" font-weight="800" text-anchor="middle" fill="#334">BACKUP</text><circle class="led" cx="${w/2-34}" cy="88" r="4" fill="#9aa1aa"/><circle cx="${w/2+34}" cy="88" r="4" fill="#9aa1aa"/><text x="${w/2}" y="122" font-size="8" font-weight="800" text-anchor="middle" fill="#334">ATS</text>`}
  return h+`</g>`}
 function draw(){
  let h=`<defs><linearGradient id="pbE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#dfe2e6"/></linearGradient>
@@ -874,33 +885,35 @@ function draw(){
 // ---------- checks
 function build(o){const T=allTerms();const par={};T.forEach(k=>par[k]=k);const f=k=>{if(par[k]==null)return k;while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k};const u=(a,b)=>{if(par[a]==null||par[b]==null)return;par[f(a)]=f(b)};
  P.wires.forEach(w=>u(w.a,w.b));for(let i=1;i<8;i++)u("pe.0","pe."+i);
- P.devs.forEach(d=>{const D=DEV[d.type];if(D.poles&&((D.k==="dc"&&o.dc)||(D.k==="ac"&&o.ac)))D.poles.forEach(([a,b])=>u(dk(d,a),dk(d,b)));if(D.sw&&o.ats&&D.sw[o.ats])D.sw[o.ats].forEach(([a,b])=>u(dk(d,a),dk(d,b)))});
+ P.devs.forEach(d=>{const D=DEV[d.type];if(D.poles&&((D.k==="dc"&&o.dc)||(D.k==="ac"&&o.ac)))D.poles.forEach(([a,b])=>u(dk(d,a),dk(d,b)));if(D.sw&&o.ats){const md=Array.isArray(o.ats)?o.ats[P.devs.filter(x=>x.type==="ats").indexOf(d)]:o.ats;if(md&&D.sw[md])D.sw[md].forEach(([a,b])=>u(dk(d,a),dk(d,b)))}});
  return f}
 function check(){const g=r=>"g."+r;const same=(f,a,b)=>f(a)===f(b);
- const fO=build({}),fD=build({dc:1}),fA=build({dc:1,ac:1}),fAC=build({ac:1}),fG=build({dc:1,ac:1,ats:"grid"}),fN=build({dc:1,ac:1,ats:"gen"});
+ const nA=P.devs.filter(d=>d.type==="ats").length;const combos=[[]];for(let i=0;i<nA;i++){const c2=[];combos.forEach(c=>{c2.push([...c,"I"],[...c,"II"])});combos.splice(0,combos.length,...c2)}
+ const cache={};const B=(o,c)=>{const k=JSON.stringify([o,c]);return cache[k]||(cache[k]=build({...o,ats:c}))};
+ const any=(o,a,b)=>combos.some(c=>same(B(o,c),a,b));
+ const fO=build({});
  const items=[],E=new Set(),W=new Set();
- const path=(t,a,b,fp,dev,wrong,fw)=>{let s="todo",m="";if(same(fO,a,b)){s="bad";m=`Connected straight through, with no ${dev}.`}else if(same(fp,a,b))s="ok";else if(fw&&same(fw,a,b)){s="bad";m=`Only connected through ${wrong}.`}items.push({s,t,m})};
+ const path=(t,a,b,dc,dev,wrong)=>{let s="todo",m="";if(any({},a,b)){s="bad";m=`Connected straight through, with no ${dev}.`}else if(any(dc?{dc:1}:{ac:1},a,b))s="ok";else if(any({dc:1,ac:1},a,b)){s="bad";m=`Only connected through ${wrong}.`}items.push({s,t,m})};
  for(let i=1;i<=P.strings;i++){
-  path(`PV${i} + → DC breaker or fuse → INV PV+`,g(`pv${i}p`),g("ipvp"),fD,"DC breaker or fuse","an AC breaker. Use a DC-rated breaker or fuse",fA);
-  path(`PV${i} − → DC breaker → INV PV−`,g(`pv${i}m`),g("ipvm"),fD,"DC breaker or fuse","an AC breaker. Use a DC-rated breaker",fA)}
- {const ds=P.devs.filter(d=>d.type==="dspd");const ok=ds.some(d=>same(fD,dk(d,"p"),g("ipvp"))&&same(fD,dk(d,"m"),g("ipvm"))&&same(fO,dk(d,"e"),"pe.0"));
+  path(`PV${i} + → DC breaker or fuse → INV PV+`,g(`pv${i}p`),g("ipvp"),1,"DC breaker or fuse","an AC breaker. Use a DC-rated breaker or fuse");
+  path(`PV${i} − → DC breaker → INV PV−`,g(`pv${i}m`),g("ipvm"),1,"DC breaker or fuse","an AC breaker. Use a DC-rated breaker")}
+ {const ds=P.devs.filter(d=>d.type==="dspd");const fD=build({dc:1});const ok=ds.some(d=>same(fD,dk(d,"p"),g("ipvp"))&&same(fD,dk(d,"m"),g("ipvm"))&&same(fO,dk(d,"e"),"pe.0"));
   const rev=ds.some(d=>same(fD,dk(d,"p"),g("ipvm"))&&same(fD,dk(d,"m"),g("ipvp")));
   items.push({s:ok?"ok":rev?"bad":"todo",t:"DC SPD: + to PV+, − to PV−, ground to PE bar",m:rev?"The SPD's + and − are reversed.":ds.length&&!ok?"Wire all three SPD terminals.":""})}
  items.push({s:same(fO,g("earth"),"pe.0")?"ok":"todo",t:"EARTH cable → PE bar",m:""});
- const at=P.devs.find(d=>d.type==="ats");
- if(!at){["GRID L/N → grid breaker → ATS GRID","GEN L/N → AC breaker → ATS GEN","ATS OUT → inverter AC-IN"].forEach(t=>items.push({s:"todo",t,m:"Add an ATS to the AC rail."}))}
- else{path("GRID L → grid breaker → ATS GRID L",g("gl"),dk(at,"gl"),fAC,"grid breaker","a DC breaker. Use an AC breaker",fA);
-  path("GRID N → grid breaker → ATS GRID N",g("gn"),dk(at,"gn"),fAC,"grid breaker","a DC breaker. Use an AC breaker",fA);
-  path("GEN L → AC breaker → ATS GEN L",g("xl"),dk(at,"xl"),fAC,"generator breaker","a DC breaker. Use an AC breaker",fA);
-  path("GEN N → AC breaker → ATS GEN N",g("xn"),dk(at,"xn"),fAC,"generator breaker","a DC breaker. Use an AC breaker",fA);
-  items.push({s:same(fAC,dk(at,"ol"),g("il"))&&same(fAC,dk(at,"on"),g("in"))?"ok":"todo",t:"ATS OUT L/N → inverter AC-IN L/N",m:""})}
- path("AC-OUT L → load breaker → HOUSE L",g("ol"),g("hl"),fAC,"load breaker","a DC breaker. Use an AC breaker",fA);
- path("AC-OUT N → load breaker → HOUSE N",g("on"),g("hn"),fAC,"load breaker","a DC breaker. Use an AC breaker",fA);
- {const as=P.devs.filter(d=>d.type==="aspd");const ok=as.some(d=>same(fG,dk(d,"l"),g("gl"))&&same(fG,dk(d,"n"),g("gn"))&&same(fO,dk(d,"e"),"pe.0"));
+ const wa="a DC breaker. Use an AC breaker";
+ path("GRID L → grid breaker → ATS → inverter AC-IN L",g("gl"),g("il"),0,"grid breaker",wa);
+ path("GRID N → grid breaker → ATS → inverter AC-IN N",g("gn"),g("in"),0,"grid breaker",wa);
+ path("GEN L → AC breaker → ATS → inverter AC-IN L",g("xl"),g("il"),0,"generator breaker",wa);
+ path("GEN N → AC breaker → ATS → inverter AC-IN N",g("xn"),g("in"),0,"generator breaker",wa);
+ path("AC-OUT L → (bypass ATS) → load breaker → HOUSE L",g("ol"),g("hl"),0,"load breaker",wa);
+ path("AC-OUT N → (bypass ATS) → load breaker → HOUSE N",g("on"),g("hn"),0,"load breaker",wa);
+ const byp=P.devs.some(d=>d.type==="ats"&&any({ac:1},dk(d,"ol"),g("hl")));
+ if(byp){path("Bypass: GRID L → breaker → bypass ATS → HOUSE L",g("gl"),g("hl"),0,"breaker",wa);path("Bypass: GRID N → breaker → bypass ATS → HOUSE N",g("gn"),g("hn"),0,"breaker",wa)}
+ {const as=P.devs.filter(d=>d.type==="aspd");const ok=as.some(d=>any({dc:1,ac:1},dk(d,"l"),g("gl"))&&any({dc:1,ac:1},dk(d,"n"),g("gn"))&&same(fO,dk(d,"e"),"pe.0"));
   items.push({s:ok?"ok":"todo",t:"AC SPD on the grid side: L, N, ground to PE bar",m:as.length&&!ok?"Wire L and N on the grid side and its ground to the PE bar.":""})}
- // hazards
  const G=glands(),gk=new Map(G.map(x=>["g."+x[0],x]));
- const scan=(f,mode)=>{const nets={};allTerms().forEach(k=>{const r=f(k);(nets[r]=nets[r]||[]).push(k)});
+ const scan=f=>{const nets={};allTerms().forEach(k=>{const r=f(k);(nets[r]=nets[r]||[]).push(k)});
   Object.values(nets).forEach(ks=>{if(ks.length<2)return;const roles=new Set(ks.filter(k=>gk.has(k)).map(k=>k.slice(2)));const pe=ks.some(k=>k.startsWith("pe."))||roles.has("earth");
    const has=r=>roles.has(r);const dc=[...roles].some(r=>gk.get("g."+r)[2]==="dc"),ac=[...roles].some(r=>gk.get("g."+r)[2]==="ac");
    const devT=t=>ks.some(k=>{const m=k.match(/^d(\d+)\./);return m&&dById(+m[1])?.type===t});
@@ -910,12 +923,13 @@ function check(){const g=r=>"g."+r;const same=(f,a,b)=>f(a)===f(b);
    const L=["gl","xl","il","ol","hl"].filter(has),N=["gn","xn","in","on","hn"].filter(has);
    if(L.length&&N.length){const sh=L.some(l=>N.includes(l.replace(/l$/,"n")));E.add(sh?"Short circuit: L and N are joined.":"L and N are swapped somewhere.")}
    if(pe&&(dc||ac))E.add("A live wire is connected to ground (PE).");
-   if(!mode&&(has("gl")||has("gn"))&&(has("xl")||has("xn")))E.add("The grid and generator are tied together without going through the ATS.");
-   if(mode==="grid"&&(has("ol")||has("on"))&&(has("gl")||has("gn")))E.add("The inverter's AC output is connected to the grid side. That backfeeds the grid.");
-   if(mode==="gen"&&(has("ol")||has("on"))&&(has("xl")||has("xn")))E.add("The inverter's AC output is connected to the generator side.");
+   if((has("gl")||has("gn"))&&(has("xl")||has("xn")))E.add("The grid and generator are tied together. They must only meet through the ATS.");
+   if((has("ol")||has("on"))&&(has("gl")||has("gn")))E.add("The inverter's AC output is connected to the grid side. That backfeeds the grid. Use a 2-pole ATS so they can never touch.");
+   if((has("ol")||has("on"))&&(has("xl")||has("xn")))E.add("The inverter's AC output is connected to the generator side.");
+   if((has("ol")||has("on"))&&(has("il")||has("in")))E.add("The inverter's AC output is looped back to its own AC input.");
    if(ac&&devT("dspd"))E.add("A DC SPD is on an AC circuit. Use an AC SPD.");
    if(dc&&devT("aspd"))E.add("An AC SPD is on a DC circuit. Use a DC SPD.")})};
- scan(fA,null);scan(fG,"grid");scan(fN,"gen");
+ scan(build({dc:1,ac:1}));combos.forEach(c=>scan(B({dc:1,ac:1},c)));
  P.wires.forEach(w=>{const h=[tinfo(w.a),tinfo(w.b)].map(t=>t&&t.h);
   if(h.includes("PE")&&w.col!=="gy")W.add("Ground wires should be green-yellow.");
   if(!h.includes("PE")&&w.col==="gy")W.add("Green-yellow is only for ground. Use another color for live wires.");
@@ -988,13 +1002,16 @@ function example(){P.devs=[];P.wires=[];P.on=false;sel=null;pend=null;const n=P.
  const ds=addDev("dspd",0,out.slot+3);
  connect(dk(out,"b1"),g("ipvp"));connect(dk(out,"b2"),g("ipvm"));connect(dk(ds,"p"),dk(out,"a1"));connect(dk(ds,"m"),dk(out,"a2"));connect(dk(ds,"e"),"pe.0");
  const sg=slotAt((gx("gl")+gx("gn"))/2,2);
- const as=sg>=3?addDev("aspd",1,sg-3):null,gb=addDev("acb",1,sg),xb=addDev("acb",1,slotAt((gx("xl")+gx("xn"))/2,2)),at=addDev("ats",1,slotAt((gx("il")+gx("in"))/2,4)),lb=addDev("acb",1,slotAt((gx("ol")+gx("on"))/2,2));
- const as2=as||addDev("aspd",1,lb.slot+3);
+ const plan=[["aspd",sg-3],["acb",sg],["acb",slotAt((gx("xl")+gx("xn"))/2,2)],["ats",slotAt((gx("il")+gx("in"))/2,4)],["ats",slotAt((gx("ol")+gx("on"))/2,4)],["acb",slotAt((gx("hl")+gx("hn"))/2,2)]];
+ const st=[];let end=0;plan.forEach(([t,d],i)=>{st[i]=Math.max(0,d,end);end=st[i]+DEV[t].m});
+ for(let i=plan.length-1,lim=NMOD;i>=0;i--){st[i]=Math.min(st[i],lim-DEV[plan[i][0]].m);lim=st[i]}
+ const [as2,gb,xb,at,bp,lb]=plan.map(([t],i)=>{const d={id:P.seq++,type:t,rail:1,slot:st[i]};P.devs.push(d);return d});
  connect(g("gl"),dk(gb,"b1"));connect(g("gn"),dk(gb,"b2"));connect(dk(gb,"a1"),dk(at,"gl"));connect(dk(gb,"a2"),dk(at,"gn"));
  connect(g("xl"),dk(xb,"b1"));connect(g("xn"),dk(xb,"b2"));connect(dk(xb,"a1"),dk(at,"xl"));connect(dk(xb,"a2"),dk(at,"xn"));
  connect(dk(at,"ol"),g("il"));connect(dk(at,"on"),g("in"));
  connect(dk(as2,"l"),dk(gb,"a1"));connect(dk(as2,"n"),dk(gb,"a2"));connect(dk(as2,"e"),"pe.4");
- connect(g("ol"),dk(lb,"b1"));connect(g("on"),dk(lb,"b2"));connect(dk(lb,"a1"),g("hl"));connect(dk(lb,"a2"),g("hn"));
+ connect(g("ol"),dk(bp,"gl"));connect(g("on"),dk(bp,"gn"));connect(dk(gb,"a1"),dk(bp,"xl"));connect(dk(gb,"a2"),dk(bp,"xn"));
+ connect(dk(bp,"ol"),dk(lb,"a1"));connect(dk(bp,"on"),dk(lb,"a2"));connect(dk(lb,"b1"),g("hl"));connect(dk(lb,"b2"),g("hn"));
  connect(g("earth"),"pe.1")}
 $("pb-ex").addEventListener("click",()=>{example();render()});
 if(!P.devs.length&&!P.wires.length)example();
@@ -1074,7 +1091,7 @@ function calc(){
   <div class="ln">Rating: <b>${b.calc}</b></div>
   <div class="ln">Type: <b>${b.spec}</b></div>
   <div class="ln">Where: ${b.where}</div></article>`).join("");
- $("blist").innerHTML=BK.map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"}</td><td class="r">${b.size?b.size+" A":"—"}</td><td>${b.volt}</td></tr>`).join("")+`<tr><td>ATS (automatic transfer switch)</td><td>AC</td><td class="r">${Math.max(B.gb.size||0,B.gnb.size||0)} A+</td><td>AC ${n(v("vac"))} V, 2-pole, utility priority</td></tr>`+SP.filter(b=>b.need).map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"} SPD</td><td class="r">20/40 kA</td><td>${b.u}, Type 2</td></tr>`).join("");
+ $("blist").innerHTML=BK.map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"}</td><td class="r">${b.size?b.size+" A":"—"}</td><td>${b.volt}</td></tr>`).join("")+`<tr><td>ATS (automatic transfer switch)</td><td>AC</td><td class="r">${Math.max(B.gb.size||0,B.gnb.size||0)} A+</td><td>AC ${n(v("vac"))} V, 2-pole, utility priority</td></tr><tr><td>Bypass ATS (optional: inverter or grid to the house)</td><td>AC</td><td class="r">${B.lb.size||"—"} A+</td><td>AC ${n(v("vac"))} V, 2-pole (switches L and N), inverter priority</td></tr>`+SP.filter(b=>b.need).map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"} SPD</td><td class="r">20/40 kA</td><td>${b.u}, Type 2</td></tr>`).join("");
  const SB={pv:"pvb",bat:"bb",grid:"gb",load:"lb",gen:"gnb"};
  const tab=T[S.mat];const rows=[];
  STEPS.forEach(s=>{
