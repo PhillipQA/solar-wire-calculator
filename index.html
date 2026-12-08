@@ -88,7 +88,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-of
 <form id="f" autocomplete="off" onsubmit="return false">
 <section class="band tp" data-t="ov">
   <div class="fig"><svg id="map" role="img" aria-label="Wiring map of the hybrid solar system with wire sizes"></svg></div>
-  <div class="leg"><span><i style="background:var(--cu)"></i>DC run</span><span><i style="background:var(--ac)"></i>AC run</span><span>Dashed boxes: breakers, with their size</span><span>Tap a wire label to open its step</span></div>
+  <div class="leg"><span><i style="background:var(--cu)"></i>DC run</span><span><i style="background:var(--ac)"></i>AC run</span><span>Dashed boxes: breakers (and SPD), with their size</span><span>Tap a wire label to open its step</span></div>
   <div class="pn"><button type="button" class="go" data-go="sys">Start: your system →</button></div>
 </section>
 
@@ -202,7 +202,7 @@ input[type=number]:focus{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(i
 .notice b{display:block;margin-bottom:4px}
 </style>
 <section class="band tp" data-t="brk" hidden>
-  <h2>Circuit breakers (overcurrent protection)</h2>
+  <h2>Circuit breakers and surge protection</h2>
   <p class="sm mut">Breaker = Current × 1.25, rounded up to the next standard size. Each breaker protects the wire after it, so that wire must be rated at least as high as the breaker. The wire steps go up a size where needed.</p>
   <div class="notice"><b>Notice — solar panel breaker uses short-circuit current</b>For PV circuits, the Philippine Electrical Code (Article 6.90, Solar Photovoltaic Systems, based on NEC 690) uses the panels' <b style="display:inline">short-circuit current (Isc)</b>, not the operating current (Imp). The total PV current is Isc × number of parallel strings. The code also treats Isc × 1.25 as the maximum circuit current and asks for a breaker of at least 125% of that, which works out to Isc × 1.56. Tick the box below to apply both factors, and confirm with your electrician or inspector.</div>
   <div class="bopt">
@@ -210,6 +210,16 @@ input[type=number]:focus{border-color:var(--cu);box-shadow:0 0 0 3px color-mix(i
     <label class="chk" style="max-width:340px"><input type="checkbox" id="pv156"> <span>Solar panels: apply 1.25 twice (Isc × 1.56)</span></label>
   </div>
   <div class="bgrid" id="brks"></div>
+  <h2 style="margin-top:30px">Surge protection (SPD)</h2>
+  <p class="sm mut">A surge protective device is not sized by current. It is chosen by voltage: its maximum continuous voltage must sit safely above the circuit's highest normal voltage, so it only conducts during a surge.</p>
+  <div class="notice"><b>How the SPD sizes are picked</b>DC SPD (PV): Ucpv ≥ string Voc × 1.2, rounded up to a standard rating. AC SPD: Uc ≥ system voltage × 1.1 (275 V for 230 V). Type 2 with In 20 kA / Imax 40 kA suits most homes; use Type 1+2 if the house has a lightning rod or a long overhead service drop. The Philippine Electrical Code covers SPDs in Article 2.85 (based on NEC 285). Confirm the final choice with your electrician.</div>
+  <div class="bgrid" id="spds"></div>
+  <ul class="notes" style="margin-top:16px">
+    <li>Connect every SPD to the ground bar with the shortest, straightest leads you can (keep total lead length under about 0.5 m). Long leads add voltage and weaken the protection.</li>
+    <li>Ground conductor: at least 6 mm² copper for Type 2, 16 mm² for Type 1. Your PV frame and the SPD grounds should bond to the same earth.</li>
+    <li>Use the backup fuse or breaker the SPD maker lists, and pick SPDs with a status window so you can see when one needs replacing.</li>
+    <li>The battery run is short and indoors, so it usually needs no SPD.</li>
+  </ul>
   <div class="pn"><button type="button" data-go="s6">← Step 6</button><button type="button" class="go" data-go="list">Next: Wire list →</button></div>
 </section>
 
@@ -229,8 +239,8 @@ thead th{font-size:14px;color:var(--mut);font-weight:600}
   <div class="lh"><h2>Wire shopping list</h2><button class="btn" id="copy" type="button">Copy list</button></div>
   <table class="stack"><thead><tr><th>Step</th><th>Run</th><th>Wire</th><th class="r">One-way</th><th class="r">To buy</th></tr></thead><tbody id="list"></tbody></table>
   <p class="sm mut" style="margin-top:10px">"To buy" covers two conductors (+ and − for DC, L and N for AC), plus 10% for slack and terminations. Ground wire isn't included.</p>
-  <h2 style="margin-top:24px">Breakers to buy</h2>
-  <table class="stack"><thead><tr><th>Breaker</th><th>Type</th><th class="r">Size</th><th>Voltage rating</th></tr></thead><tbody id="blist"></tbody></table>
+  <h2 style="margin-top:24px">Breakers and surge protectors to buy</h2>
+  <table class="stack"><thead><tr><th>Device</th><th>Type</th><th class="r">Size</th><th>Voltage rating</th></tr></thead><tbody id="blist"></tbody></table>
   <h2 style="margin-top:28px">Good to know</h2>
   <ul class="notes">
     <li>Length is always one way, from one device to the next. The VDI table is built for feet, so meters are converted (1 m = 3.281 ft).</li>
@@ -239,7 +249,7 @@ thead th{font-size:14px;color:var(--mut);font-weight:600}
     <li>Check the inverter's maximum PV input voltage (Voc) before choosing how many panels to put in series.</li>
     <li>Ampacity uses the 75°C column (THHN/THWN-type, NEC 310.16) as a reference. Confirm against the Philippine Electrical Code and your inverter manual's recommended cable sizes.</li>
   </ul>
-  <div class="pn"><button type="button" data-go="brk">← Breakers</button><button type="button" class="go" data-go="sim">Next: Simulate →</button></div>
+  <div class="pn"><button type="button" data-go="brk">← Protection</button><button type="button" class="go" data-go="sim">Next: Simulate →</button></div>
 </section>
 </form>
 <style>
@@ -306,6 +316,8 @@ input[type=range]{accent-color:var(--cu);width:110px}
 .insp .live b{color:var(--ink)}
 .log{font-size:12.5px;color:var(--mut);max-height:130px;overflow:auto;display:grid;gap:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{font:inherit;font-size:13px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--page);color:var(--ink);cursor:pointer;min-height:36px}
+.cmp.zap{animation:zap .9s ease-out}@keyframes zap{0%,40%{background:#ffd25a;box-shadow:0 0 0 8px rgba(255,180,0,.45)}}
+.board.flash::after{content:"";position:absolute;inset:0;background:#fff7d6;pointer-events:none;animation:fl .5s ease-out forwards}@keyframes fl{from{opacity:.8}to{opacity:0}}
 .ghost{position:fixed;pointer-events:none;z-index:60;opacity:.9;background:var(--sf);border:1.5px solid var(--cu);border-radius:12px;padding:6px;box-shadow:var(--sh)}
 .ghost svg{width:40px;height:40px;display:block}
 </style>
@@ -315,7 +327,7 @@ input[type=range]{accent-color:var(--cu);width:110px}
   <div class="simbar">
     <div class="grp"><button type="button" class="ib pri" id="play">Pause</button><span class="clock" id="clk">06:00</span><label>Speed <input type="range" id="spd" min="1" max="30" value="10"></label></div>
     <div class="grp"><label class="chk"><input type="checkbox" id="cyc" checked> Day cycle</label><label>Sun <input type="range" id="sun" min="0" max="100" value="80"></label><b id="sunv" class="sm">80%</b></div>
-    <div class="grp"><button type="button" class="ib on" id="gridb">Grid: ON</button></div>
+    <div class="grp"><button type="button" class="ib on" id="gridb">Grid: ON</button><button type="button" class="ib" id="surge">Lightning surge</button></div>
     <div class="grp"><button type="button" class="ib" id="ex">Load example</button><button type="button" class="ib" id="clr">Clear board</button></div>
   </div>
   <div class="simg">
@@ -337,7 +349,7 @@ input[type=range]{accent-color:var(--cu);width:110px}
       <div class="pane"><h3>Event log</h3><div class="log" id="log"></div></div>
     </div>
   </div>
-  <p class="sm mut" style="margin-top:12px">Inverter mode is SBU: solar first, then battery, then grid. With the grid on, the house moves to grid when the battery drops below "Use grid below". In a blackout the battery runs down to the cutoff. Breakers trip when current goes over their rating, and wires glow red when current goes over their ampacity.</p>
+  <p class="sm mut" style="margin-top:12px">Inverter mode is SBU: solar first, then battery, then grid. With the grid on, the house moves to grid when the battery drops below "Use grid below". In a blackout the battery runs down to the cutoff. Breakers trip when current goes over their rating, and wires glow red when current goes over their ampacity. Press Lightning surge to test your surge protection: any path into the inverter without a working SPD damages it.</p>
   <div class="pn"><button type="button" data-go="list">← Wire list</button><button type="button" class="go" data-go="ov">Back to overview</button></div>
 </section>
 <script>
@@ -357,11 +369,14 @@ const DEF={
  bat:{n:"Battery",w:100,h:78,ports:{t:[.5,0,"bat"]},p:()=>({v:gv("bv",51.2),ah:100,soc:80})},
  acb:{n:"AC breaker",w:96,h:74,ports:{a:[0,.5,"ac"],b:[1,.5,"ac"]},p:()=>({r:40,trip:false})},
  grid:{n:"Grid",w:96,h:78,ports:{o:[.5,1,"gin"]},p:()=>({v:gv("vac",230)})},
+ dspd:{n:"DC SPD",w:100,h:74,ports:{l:[.5,1,"dspd"]},p:()=>{const need=gv("voc",52)*gv("ser",6)*1.2;return{u:[500,600,800,1000,1200,1500].find(x=>x>=need)||1500}}},
+ aspd:{n:"AC SPD",w:100,h:74,ports:{l:[.5,1,"aspd"]},p:()=>({u:275})},
  house:{n:"House",w:100,h:84,ports:{i:[0,.5,"load"]},p:()=>({load:1500})}};
-const AC=new Set(["gin","aout","load","ac"]);
+const AC=new Set(["gin","aout","load","ac","aspd"]);
 function icon(t,c){const p=c?c.p:{};
  if(t==="panel")return`<svg class="ic" viewBox="0 0 40 40"><polygon points="3,31 31,31 37,11 9,11" fill="#1f3a70" stroke="#0e1a33"/><path d="M16,11 13,31 M24,11 21,31 M6,21 H34" stroke="#8fb0ff" stroke-width="1.2"/><path d="M9,11 H37" stroke="#fff" stroke-opacity=".6"/></svg>`;
  if(t==="dcb"||t==="acb"){const on=!p.trip;return`<svg class="ic" viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4" fill="var(--card)" stroke="${t==="dcb"?"var(--cu)":"var(--ac)"}" stroke-width="2.2"/><rect x="15" y="${on?8:22}" width="10" height="10" rx="2" fill="${on?"var(--ok)":"var(--bad)"}"/><text x="20" y="34" font-size="7" font-weight="800" text-anchor="middle" fill="currentColor">${t==="dcb"?"DC":"AC"}</text></svg>`}
+ if(t==="dspd"||t==="aspd")return`<svg class="ic" viewBox="0 0 40 40"><rect x="8" y="3" width="24" height="34" rx="4" fill="var(--card)" stroke="${t==="dspd"?"var(--cu)":"var(--ac)"}" stroke-width="2.2"/><path d="M22.5 7 L13.5 21.5 H19.5 L16.5 33 L26.5 17 H20.5 Z" fill="#ffb400" stroke="#b97800" stroke-width=".8" stroke-linejoin="round"/></svg>`;
  if(t==="inv")return`<svg class="ic" viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="28" rx="5" fill="#2a3a4f" stroke="#4a5e78"/><path d="M8 20 q3 -8 6 0 t6 0 t6 0 t6 0" stroke="#ffb400" stroke-width="2.4" fill="none"/></svg>`;
  if(t==="bat"){const s=Math.max(0,Math.min(100,p.soc??80));const col=s<25?"var(--bad)":s<50?"#ffb400":"var(--ok)";return`<svg class="ic" viewBox="0 0 40 40"><rect x="4" y="11" width="29" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="33" y="16" width="4" height="9" rx="1" fill="currentColor"/><rect x="6.5" y="13.5" width="${24*s/100}" height="14" rx="1.5" fill="${col}"/></svg>`}
  if(t==="grid")return`<svg class="ic" viewBox="0 0 40 40"><path d="M20 3 L12 37 M20 3 L28 37 M15 26 H25 M16.5 17 H23.5 M7 10 H33 M7 10 v4 M33 10 v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
@@ -424,6 +439,8 @@ function analyze(dt){
   if(dcK&&acK){E.add("DC and AC are wired together. Keep panel and battery wiring separate from grid and house wiring.");b=1}
   if(acK&&K.has("dc")){E.add("A DC breaker is on an AC circuit. Use an AC breaker there.");b=1}
   if(dcK&&K.has("ac")){E.add("An AC breaker is on a DC circuit. DC needs a DC-rated breaker; an AC breaker may not stop a DC arc.");b=1}
+  if(acK&&K.has("dspd")){E.add("A DC surge protector is on an AC circuit. Use an AC SPD there.");b=1}
+  if(dcK&&K.has("aspd")){E.add("An AC surge protector is on a DC circuit. DC needs a DC-rated SPD.");b=1}
   if(b){badN[r]=1;cin(r).forEach(i=>bad.add(i))}}
  const invs=S.comps.filter(c=>c.type==="inv");if(invs.length>1)Wn.add("Only the first inverter is simulated.");
  const inv=invs[0];const sun=S.sun/100;const vac=inv?gv("vac",230):230;
@@ -455,7 +472,13 @@ function analyze(dt){
  if(inv){if(S2.length&&!hasK(N.pv,"dc"))Wn.add("No DC breaker between the panels and the inverter.");
   if(B.length&&!hasK(N.bat,"dc"))Wn.add("No DC breaker between the battery and the inverter.");
   if(gridConn&&!hasK(N.gin,"ac"))Wn.add("No AC breaker between the grid and the inverter.");
-  if(H.length&&!hasK(N.out,"ac"))Wn.add("No AC breaker between the inverter and the house.")}
+  if(H.length&&!hasK(N.out,"ac"))Wn.add("No AC breaker between the inverter and the house.");
+  if(S2.length&&!hasK(N.pv,"dspd"))Wn.add("No DC surge protector (SPD) on the solar panel wiring.");
+  if(gridConn&&!hasK(N.gin,"aspd"))Wn.add("No AC surge protector (SPD) on the grid input.")}
+ const spdOK=new Set();
+ S.comps.filter(c=>c.type==="dspd"||c.type==="aspd").forEach(c=>{const r=f(pk(c,"l"));if(badN[r])return;
+  if(c.type==="dspd"){if(inv&&r===N.pv&&S2.length){const mv=Math.max(...S2.map(s=>s.voc));if(c.p.u<mv){E.add(`${cname(c)} is rated ${n(c.p.u)} V but the string Voc is ${n(mv)} V. It would conduct all the time and burn out. Use a higher-voltage DC SPD.`);bad.add(c.id)}else spdOK.add(c.id)}}
+  else{const K=NK[r];if(K&&(K.has("gin")||K.has("aout")||K.has("load"))){const va=gv("vac",230);if(c.p.u<va*1.1){E.add(`${cname(c)} is rated ${n(c.p.u)} V, too close to the ${n(va)} V supply. Use at least ${n(Math.ceil(va*1.1))} V (275 V is standard for 230 V).`);bad.add(c.id)}else spdOK.add(c.id)}}});
  if(S.comps.length&&!inv)Wn.add("Add a hybrid inverter to connect everything.");
  // energy
  const load=H.reduce((s,h)=>s+h.p.load,0);const eff=inv?inv.p.eff/100:.9;
@@ -465,24 +488,26 @@ function analyze(dt){
  const batOK=cap>0&&!S.cutOff&&!(gridAvail&&S.onGrid);
  const over=inv&&load>inv.p.w;
  if(over){E.add(`Inverter overloaded: ${n(load)} W load is above its ${n(inv.p.w)} W rating. Output is off.`);bad.add(inv.id)}
+ if(inv&&S.dmg)E.add("The inverter was damaged by a surge. Select it and press Repair.");
  if(inv){const need=load/eff;
-  if(over){mode="Inverter overload, output off"}
+  if(S.dmg){mode="Inverter damaged by surge, output off"}
+  else if(over){mode="Inverter overload, output off"}
   else if(load===0){mode=pvCap>0?"No load, solar charging battery":"Idle";served=true}
   else if(pvCap>=need){pvUse=need;served=true;mode="Running on solar"}
   else if(batOK){pvUse=pvCap;dis=need-pvCap;served=true;mode=pvCap>0?"Solar + battery":"Running on battery"}
   else if(gridAvail){gridW=load;served=true;mode=S.onGrid?`On grid (battery below ${S.sw}%)`:"On grid"}
   else{mode=cap?`Blackout: battery at ${S.cut}% cutoff`:"Blackout: no power source"}
-  if(cap&&soc<99.9){chg=Math.min(Math.max(0,pvCap-pvUse),cap*.5);pvUse+=chg}}
+  if(!S.dmg&&cap&&soc<99.9){chg=Math.min(Math.max(0,pvCap-pvUse),cap*.5);pvUse+=chg}}
  const gDirect=gridAvail||(S.grid&&HG.length&&grids.some(g=>HG.some(h=>f(pk(h,"i"))===f(pk(g,"o")))));
  let gridD=0;HG.forEach(h=>{h._lit=S.grid&&grids.some(g=>f(pk(g,"o"))===f(pk(h,"i")));if(h._lit)gridD+=h.p.load});
- H.forEach(h=>h._lit=served&&!over);
+ H.forEach(h=>h._lit=served&&!over&&!S.dmg);
  S.comps.filter(c=>c.type==="house"&&!H.includes(c)&&!HG.includes(c)).forEach(h=>h._lit=false);
  if(dt>0&&cap){const dWh=(chg*.95-dis)*dt/60;B.forEach(b=>b.p.soc=clamp(b.p.soc+dWh/cap*100,0,100))}
  // currents
  const Vpv=valid.length?valid.reduce((s,x)=>s+x.vmp,0)/valid.length:1;
  const Ipv=valid.length?pvUse/Vpv:0;const Istr=valid.length?Ipv/valid.length:0;
  const Ibat=B.length?Math.abs(dis-chg)/Vb:0;
- const Igrid=gridW/vac,Iout=served&&!over?load/vac:0;
+ const Igrid=gridW/vac,Iout=served&&!over&&!S.dmg?load/vac:0;
  const role=r=>!inv?null:r===N.pv?"pv":r===N.bat?"bat":r===N.gin?"gin":r===N.out?"out":null;
  const roleI={pv:Ipv,bat:Ibat,gin:Igrid,out:Iout};const roleV={pv:Vpv,bat:Vb,gin:vac,out:vac};
  const ws={};
@@ -491,6 +516,7 @@ function analyze(dt){
   if(ca&&cb&&ca.type==="panel"&&cb.type==="panel")I=valid.some(s=>s.g.includes(ca))?Istr:0;
   const hs=[ca,cb].find(c=>c&&c.type==="house");
   if(hs){I=hs._lit?hs.p.load/vac:0;V=vac}
+  if([ca,cb].some(c=>c&&(c.type==="dspd"||c.type==="aspd")))I=0;
   if(!ro&&!hs){const g=net[r].some(k=>kindOf(k)==="gin")&&S.grid;I=g?gridD/vac:0;V=vac}
   const a=AW(w.g);const hot=I>a[3];if(hot&&!w._hot)log(`Wire ${w.g} AWG is overheating (${n(I,1)} A > ${a[3]} A).`);w._hot=hot;
   const Lft=w.len*3.28084;const vd=I>0&&V>0?I*Lft/(V*a[2]):0;
@@ -502,10 +528,10 @@ function analyze(dt){
    if(I>c.p.r+1e-6){c.p.trip=true;log(`${cname(c)} tripped (${n(I,1)} A > ${c.p.r} A rating).`)}}
   bs[c.id]=I});
  S.comps.filter(c=>c.type==="dcb"||c.type==="acb").forEach(c=>{const r=f(pk(c,"a"));
-  const wires=S.wires.filter(w=>f(w.a)===r||(c.p.trip&&f(w.a)===f(pk(c,"b"))));const small=wires.filter(w=>AW(w.g)[3]<c.p.r);
+  const wires=S.wires.filter(w=>f(w.a)===r||(c.p.trip&&f(w.a)===f(pk(c,"b"))));const isSpd=w=>[w.a,w.b].some(k=>{const x=cById(+k.split(".")[0]);return x&&(x.type==="dspd"||x.type==="aspd")});const small=wires.filter(w=>!isSpd(w)&&AW(w.g)[3]<c.p.r);
   if(small.length)Wn.add(`${cname(c)} is ${c.p.r} A but a wire on it is only rated ${Math.min(...small.map(w=>AW(w.g)[3]))} A. The breaker won't protect that wire.`);
   if(c.p.trip)Wn.add(`${cname(c)} is tripped. Select it and press Reset.`)});
- return{E:[...E],W:[...Wn],bad,ws,bs,pvCap:pvUse,pvAvail:pvCap,load:served&&!over?load:0,loadSet:load,soc,cap,chg,dis,gridW:gridW+gridD,mode,inv,N,valid,role,Vb,vac,f};
+ return{E:[...E],W:[...Wn],bad,ws,bs,spdOK,gridConn,pvCap:pvUse,pvAvail:pvCap,load:served&&!over&&!S.dmg?load:0,loadSet:load,soc,cap,chg,dis,gridW:gridW+gridD,mode,inv,N,valid,role,Vb,vac,f};
 }
 function tick(dt){R=analyze(dt);render()}
 function render(){
@@ -519,6 +545,8 @@ function render(){
   else if(c.type==="bat"){t=`${n(c.p.soc)}%`+(r.chg>r.dis+1?" · charging":r.dis>r.chg+1?" · discharging":"")}
   else if(c.type==="grid")t=S.grid?"ON":"OFF (blackout)";
   else if(c.type==="house")t=`${n(c.p.load)} W · ${c._lit?"on":"dark"}`;
+  else if(c.type==="dspd"||c.type==="aspd")t=`${n(c.p.u)} V · ${r.spdOK.has(c.id)?"active":r.bad.has(c.id)?"wrong rating":"not wired"}`;
+  if(c.type==="inv"&&S.dmg)t="DAMAGED";
   el.querySelector(".sv").textContent=t});
  geom();
  $("r-pv").textContent=n(r.pvCap)+" W";$("r-ld").textContent=n(r.load)+" W";$("r-gd").textContent=n(r.gridW)+" W";
@@ -530,21 +558,24 @@ function render(){
  $("clk").textContent=tstr();$("sunv").textContent=S.sun+"%";$("sun").value=S.sun;
  liveInsp();
 }
-const SPEC={panel:[["w","Panel watts (W)",10],["voc","Voc (V)",.1],["vmp","Vmp (V)",.1],["isc","Isc (A)",.01]],inv:[["w","Rated power (W)",100],["eff","Efficiency (%)",1],["maxv","Max PV input voltage (V)",1],["minv","MPPT start voltage (V)",1]],bat:[["v","Voltage (V)",.1],["ah","Capacity (Ah)",1],["soc","Charge (%)",1]],grid:[["v","Voltage (V)",1]],house:[["load","Load (W)",50]]};
+const SPEC={panel:[["w","Panel watts (W)",10],["voc","Voc (V)",.1],["vmp","Vmp (V)",.1],["isc","Isc (A)",.01]],inv:[["w","Rated power (W)",100],["eff","Efficiency (%)",1],["maxv","Max PV input voltage (V)",1],["minv","MPPT start voltage (V)",1]],bat:[["v","Voltage (V)",.1],["ah","Capacity (Ah)",1],["soc","Charge (%)",1]],grid:[["v","Voltage (V)",1]],dspd:[["u","Max continuous voltage Ucpv (V DC)",10]],aspd:[["u","Max continuous voltage Uc (V AC)",5]],house:[["load","Load (W)",50]]};
 function select(s){sel=s;buildInsp();if(R)render()}
 function buildInsp(){const el=$("insp");
  if(!sel){el.innerHTML=`<h3>Selected</h3><p class="sm mut" style="margin:0">Tap a part or a wire to change its size, rating or settings. Press Delete to remove it.</p>`;return}
  if(sel.k==="c"){const c=cById(sel.id);if(!c){sel=null;return buildInsp()}let h=`<h3>${esc(cname(c))}</h3>`;
   (SPEC[c.type]||[]).forEach(([k,l,st])=>{h+=`<label for="ip-${k}">${l}</label><input id="ip-${k}" data-k="${k}" type="number" step="${st}" value="${+(+c.p[k]).toFixed(2)}">`});
   if(c.type==="inv")h+=`<p class="sm mut" style="margin:6px 0 0">Check the PV voltage limits in your inverter's datasheet.</p>`;
+  if(c.type==="dspd"||c.type==="aspd")h+=`<p class="sm mut" style="margin:6px 0 0">Wire it to the line it protects. It carries no current until a surge hits, then sends the surge to ground.</p>`;
   if(c.type==="house")h+=`<div class="chips">${[["Lights + fans",300],["Fridge + TV",800],["Water pump",1100],["Aircon",1500],["Whole house",3500]].map(([t,w])=>`<button type="button" data-ld="${w}">${t} ${w} W</button>`).join("")}</div>`;
   if(c.type==="dcb"||c.type==="acb")h+=`<label for="ip-r">Rating (A)</label><select id="ip-r">${RAT.map(x=>`<option value="${x}"${x===c.p.r?" selected":""}>${x} A</option>`).join("")}</select>`;
   h+=`<div class="live" id="ilive"></div><div class="row2">`;
+  if(c.type==="inv"&&S.dmg)h+=`<button type="button" class="ib pri" id="ip-fix">Repair inverter</button>`;
   if(c.type==="dcb"||c.type==="acb")h+=`<button type="button" class="ib pri" id="ip-tg">${c.p.trip?"Reset (turn on)":"Turn off"}</button>`;
   h+=`<button type="button" class="ib" id="ip-del">Delete</button></div>`;el.innerHTML=h;
   el.querySelectorAll("input[data-k]").forEach(i=>i.addEventListener("input",()=>{const x=parseFloat(i.value);if(isFinite(x)&&x>=0){c.p[i.dataset.k]=x;tick(0);save()}}));
   el.querySelectorAll("[data-ld]").forEach(b=>b.addEventListener("click",()=>{c.p.load=+b.dataset.ld;$("ip-load").value=c.p.load;tick(0);save()}));
   if($("ip-r"))$("ip-r").addEventListener("change",e=>{c.p.r=+e.target.value;tick(0);save()});
+  if($("ip-fix"))$("ip-fix").addEventListener("click",()=>{S.dmg=false;log("Inverter repaired.");buildInsp();tick(0);save()});
   if($("ip-tg"))$("ip-tg").addEventListener("click",()=>{c.p.trip=!c.p.trip;log(`${cname(c)} turned ${c.p.trip?"off":"on"}.`);buildInsp();tick(0);save()});
  }else{const w=S.wires.find(x=>x.id===sel.id);if(!w){sel=null;return buildInsp()}const ca=cById(+w.a.split(".")[0]),cb=cById(+w.b.split(".")[0]);
   el.innerHTML=`<h3>Wire</h3><p class="sm mut" style="margin:0">${esc(cname(ca))} → ${esc(cname(cb))}</p>
@@ -578,7 +609,7 @@ function liveInsp(){const el=$("ilive");if(!el||!sel)return;
   else el.innerHTML="";
   if(c.type==="bat"&&document.activeElement!==$("ip-soc")&&$("ip-soc"))$("ip-soc").value=n(c.p.soc)}}
 // palette
-const PAL=["panel","dcb","inv","bat","acb","grid","house"];
+const PAL=["panel","dcb","dspd","inv","bat","acb","aspd","grid","house"];
 $("pal").innerHTML=PAL.map(t=>`<button type="button" data-t="${t}">${icon(t)}<span>${DEF[t].n}</span></button>`).join("");
 let pd=null;
 $("pal").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;pd={t:b.dataset.t,x0:e.clientX,y0:e.clientY,g:null,id:e.pointerId}});
@@ -619,6 +650,19 @@ $("sun").addEventListener("input",e=>{S.sun=+e.target.value;tick(0);save()});
 $("gridb").addEventListener("click",()=>{S.grid=!S.grid;log(S.grid?"Grid power restored.":"Blackout: grid power lost.");syncCtl();tick(0);save()});
 $("t-sw").addEventListener("input",e=>{const x=+e.target.value;if(x>=0&&x<=100){S.sw=x;tick(0);save()}});
 $("t-ct").addEventListener("input",e=>{const x=+e.target.value;if(x>=0&&x<=100){S.cut=x;tick(0);save()}});
+function surge(){if(!R||!R.inv){log("Lightning surge: there's no inverter on the board.");return}
+ const inSp=(net,t)=>S.comps.filter(c=>c.type===t&&R.f(pk(c,"l"))===net&&R.spdOK.has(c.id));
+ const hit=[],saved=[];
+ const pvW=S.comps.some(c=>c.type==="panel"&&R.f(pk(c,"o"))===R.N.pv);
+ if(pvW){const sp=inSp(R.N.pv,"dspd");if(sp.length)saved.push(...sp);else hit.push("solar panel wiring")}
+ if(R.gridConn){const sp=inSp(R.N.gin,"aspd");if(sp.length)saved.push(...sp);else hit.push("grid line")}
+ saved.forEach(c=>{const el=$("c"+c.id);if(el){el.classList.remove("zap");void el.offsetWidth;el.classList.add("zap")}});
+ if(hit.length){S.dmg=true;log(`Lightning surge came in on the ${hit.join(" and ")} with no working SPD. The inverter is damaged.`)}
+ else if(saved.length)log(`Lightning surge clamped to ground by ${saved.map(cname).join(" and ")}. No damage.`);
+ else log("Lightning surge: nothing is wired to the inverter.");
+ board.classList.remove("flash");void board.offsetWidth;board.classList.add("flash");
+ if(sel&&sel.k==="c")buildInsp();tick(0);save()}
+$("surge").addEventListener("click",surge);
 let clrArm=0;
 $("clr").addEventListener("click",()=>{if(!clrArm){clrArm=1;$("clr").textContent="Tap again to clear";$("clr").classList.add("warn");setTimeout(()=>{clrArm=0;$("clr").textContent="Clear board";$("clr").classList.remove("warn")},2500);return}
  clrArm=0;$("clr").textContent="Clear board";$("clr").classList.remove("warn");clearBoard();tick(0);save()});
@@ -626,13 +670,15 @@ function clearBoard(){S.comps.forEach(c=>$("c"+c.id)?.remove());S.comps=[];S.wir
 function example(){clearBoard();
  const P=[];for(let i=0;i<6;i++)P.push(addComp("panel",16+i*106,16));
  const g=addComp("grid",880,16),ga=addComp("acb",850,160),iv=addComp("inv",432,250),pb=addComp("dcb",196,270),bb=addComp("dcb",440,420),bt=addComp("bat",640,436),la=addComp("acb",690,282),hs=addComp("house",868,270);
+ const ds=addComp("dspd",300,150),as=addComp("aspd",700,18);
  pb.p.r=20;bb.p.r=200;ga.p.r=50;la.p.r=40;
  for(let i=5;i>0;i--)connect(pk(P[i],"o"),pk(P[i-1],"o"),"12",1.5);
  connect(pk(P[0],"o"),pk(pb,"a"),"12",10);connect(pk(pb,"b"),pk(iv,"pv"),"12",1);
  connect(pk(iv,"bat"),pk(bb,"a"),"3/0",1);connect(pk(bb,"b"),pk(bt,"t"),"3/0",.5);
  connect(pk(g,"o"),pk(ga,"b"),"8",10);connect(pk(ga,"a"),pk(iv,"gin"),"8",1);
  connect(pk(iv,"aout"),pk(la,"a"),"8",1);connect(pk(la,"b"),pk(hs,"i"),"8",5);
- log("Example loaded: 6 panels in series, hybrid inverter, battery, grid and house.")}
+ connect(pk(ds,"l"),pk(pb,"b"),"10",.5);connect(pk(as,"l"),pk(ga,"a"),"10",.5);
+ log("Example loaded: 6 panels in series, breakers, DC and AC SPDs, hybrid inverter, battery, grid and house.")}
 $("ex").addEventListener("click",()=>{example();tick(0);save()});
 // boot
 S.comps.forEach(mkComp);if(!S.comps.length)example();
@@ -703,7 +749,19 @@ function calc(){
   <div class="ln">Breaker: ${n(b.A,1)} × ${b.f===1.25?"1.25":"1.25 × 1.25"} = <b>${n(b.need,1)} A</b> → next standard size <b>${b.size?b.size+" A":"—"}</b></div>
   <div class="ln">Type: <b>${b.volt}</b></div>
   <div class="ln">Protects the wire in ${b.steps}</div></article>`).join("");
- $("blist").innerHTML=BK.map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"}</td><td class="r">${b.size?b.size+" A":"—"}</td><td>${b.volt}</td></tr>`).join("");
+ const DCU=[500,600,800,1000,1200,1500],ACU=[150,275,320,385,440];
+ const dcNeed=vocS*1.2,dcU=DCU.find(x=>x>=dcNeed)||null,acNeed=v("vac")*1.1,acU=ACU.find(x=>x>=acNeed)||null;
+ const toM=x=>S.unit==="ft"?x/3.28084:x;const L1=toM(v("len1")),L6=toM(v("len6"));
+ const SP=[
+  {name:"DC SPD (solar panels)",dc:1,need:1,u:dcU?dcU+" V DC":"over 1500 V",calc:`String Voc ${n(vocS,1)} V × 1.2 = ${n(dcNeed,0)} V → ${dcU?dcU+" V DC":"—"} (Ucpv)`,spec:"Type 2, In 20 kA, Imax 40 kA, 2-pole (+ and −) to ground",where:"At the inverter's PV input, right after the PV breaker."+(L1>10?` Your panel run is ${n(L1,1)} m (over 10 m), so add a second DC SPD at the array end.`:"")},
+  {name:"AC SPD (grid side)",dc:0,need:1,u:acU+" V AC",calc:`${n(v("vac"))} V × 1.1 = ${n(acNeed,0)} V → ${acU} V (Uc)`,spec:"Type 2, In 20 kA, Imax 40 kA, 1P+N (or 2P) to ground",where:"At the main panel or the inverter's grid input, after the grid breaker. Surges from the utility line enter here."},
+  {name:"AC SPD (load side)",dc:0,need:L6>10,u:acU+" V AC",calc:`Same rating as the grid side: ${acU} V (Uc)`,spec:"Type 2, In 20 kA, Imax 40 kA, 1P+N (or 2P) to ground",where:L6>10?`Recommended: your load panel is ${n(L6,1)} m from the inverter (over 10 m).`:"Optional: the load panel is close to the inverter. Add one if the house has its own sub-panel far from the inverter."}];
+ $("spds").innerHTML=SP.map(b=>`<article class="bk ${b.dc?"dc":"ac"}"><div class="sh"><h3>${b.name}</h3><span class="tag" style="background:${b.dc?"var(--cu2)":"var(--ac2)"};color:${b.dc?"var(--cu)":"var(--ac)"}">${b.need?"Needed":"Optional"}</span></div>
+  <div class="amp" style="font-size:36px">${b.u}</div>
+  <div class="ln">Rating: <b>${b.calc}</b></div>
+  <div class="ln">Type: <b>${b.spec}</b></div>
+  <div class="ln">Where: ${b.where}</div></article>`).join("");
+ $("blist").innerHTML=BK.map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"}</td><td class="r">${b.size?b.size+" A":"—"}</td><td>${b.volt}</td></tr>`).join("")+SP.filter(b=>b.need).map(b=>`<tr><td>${b.name}</td><td>${b.dc?"DC":"AC"} SPD</td><td class="r">20/40 kA</td><td>${b.u}, Type 2</td></tr>`).join("");
  const SB={pv:"pvb",bat:"bb",grid:"gb",load:"lb"};
  const tab=T[S.mat];const rows=[];
  STEPS.forEach(s=>{
@@ -731,10 +789,10 @@ function calc(){
  const u=S.unit;
  $("list").innerHTML=rows.map(([s,x])=>{const buy=Math.ceil(x.L*2*1.1*2)/2;return`<tr><td>${s.id}</td><td>${s.from} → ${s.to}</td><td>${x.t} <span class="mut">${x.mm}</span></td><td class="r">${n(x.L,1)} ${u}</td><td class="r">${n(buy,1)} ${u}</td></tr>`}).join("");
  STEPS.forEach(s=>{const el=$("sub-s"+s.id);if(el)el.textContent=R[s.id]?R[s.id].t:"—"});
- const sb=$("sub-brk");if(sb)sb.textContent=BK.map(b=>b.size||"—").join(" · ")+" A";
+ const sb=$("sub-brk");if(sb)sb.textContent=BK.map(b=>b.size||"—").join(" · ")+" A + SPD";
  draw();
 }
-const NODES={pv:["Solar panels","dc"],pvb:["PV breaker","brk"],inv:["Hybrid inverter","inv"],grid:["Grid","ac"],load:["Load","ac"],bb:["Battery breaker","brk"],bat:["Battery","dc"]};
+const NODES={pv:["Solar panels","dc"],pvb:["PV breaker + SPD","brk"],inv:["Hybrid inverter","inv"],grid:["Grid","ac"],load:["Load","ac"],bb:["Battery breaker","brk"],bat:["Battery","dc"]};
 const WIDE={pv:[.075,.5],pvb:[.3,.5],inv:[.54,.5],grid:[.54,.13],load:[.89,.5],bb:[.54,.87],bat:[.84,.87]};
 const NAR={pv:[.22,.06],pvb:[.22,.25],grid:[.78,.25],inv:[.5,.5],load:[.78,.75],bb:[.22,.75],bat:[.22,.94]};
 const svg=$("map");
@@ -753,7 +811,7 @@ function draw(){
  svg.innerHTML=h;
 }
 svg.addEventListener("click",e=>{const g=e.target.closest("g.e");if(g)show("s"+g.dataset.s)});
-const TABS=[["ov","Overview","map"],["sys","System","settings"],...STEPS.map(s=>["s"+s.id,"Step "+s.id,s.from.replace("Hybrid ","")+" → "+s.to.replace("Hybrid ","")]),["brk","Breakers","sizes"],["list","Wire list","to buy"],["sim","Simulate","drag & drop"]];
+const TABS=[["ov","Overview","map"],["sys","System","settings"],...STEPS.map(s=>["s"+s.id,"Step "+s.id,s.from.replace("Hybrid ","")+" → "+s.to.replace("Hybrid ","")]),["brk","Protection","breakers + SPD"],["list","Wire list","to buy"],["sim","Simulate","drag & drop"]];
 $("tabs").innerHTML=TABS.map(([k,t,sub])=>`<button type="button" role="tab" id="tab-${k}" data-go="${k}" aria-selected="false"><span>${t}</span><small id="sub-${k}">${sub}</small></button>`).join("");
 let cur="ov";
 function show(k){
@@ -762,7 +820,7 @@ function show(k){
  document.querySelectorAll(".tp").forEach(p=>p.hidden=!(p.dataset.t===k||(step&&p.dataset.t==="steps")));
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.go===k)));
  if(step){const i=+k.slice(1);document.querySelectorAll(".st").forEach(a=>a.classList.toggle("on",a.id===k));
-  $("spn").innerHTML=`<button type="button" data-go="${i>1?"s"+(i-1):"sys"}">← ${i>1?"Step "+(i-1):"System"}</button><button type="button" class="go" data-go="${i<6?"s"+(i+1):"brk"}">Next: ${i<6?"Step "+(i+1):"Breakers"} →</button>`}
+  $("spn").innerHTML=`<button type="button" data-go="${i>1?"s"+(i-1):"sys"}">← ${i>1?"Step "+(i-1):"System"}</button><button type="button" class="go" data-go="${i<6?"s"+(i+1):"brk"}">Next: ${i<6?"Step "+(i+1):"Protection"} →</button>`}
  $("tab-"+k).scrollIntoView({block:"nearest",inline:"nearest"});
  try{localStorage.setItem(KEY+"tab",k)}catch(e){}
  if(k==="ov")requestAnimationFrame(draw);
@@ -773,7 +831,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 $("f").addEventListener("input",calc);
 let t0="ov";try{t0=localStorage.getItem(KEY+"tab")||"ov"}catch(e){}
 show(t0);
-$("copy").addEventListener("click",async()=>{const txt=[...$("list").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");try{const bt=[...$("blist").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");await navigator.clipboard.writeText("WIRES\nStep | Run | Wire | One-way | To buy\n"+txt+"\n\nBREAKERS\nBreaker | Type | Size | Voltage rating\n"+bt);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Copy blocked"}setTimeout(()=>$("copy").textContent="Copy list",1500)});
+$("copy").addEventListener("click",async()=>{const txt=[...$("list").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");try{const bt=[...$("blist").rows].map(r=>[...r.cells].map(c=>c.textContent).join(" | ")).join("\n");await navigator.clipboard.writeText("WIRES\nStep | Run | Wire | One-way | To buy\n"+txt+"\n\nBREAKERS AND SPDs\nDevice | Type | Size | Voltage rating\n"+bt);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Copy blocked"}setTimeout(()=>$("copy").textContent="Copy list",1500)});
 calc();
 }
 </script>
