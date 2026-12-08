@@ -12,6 +12,17 @@
     cu: [["14", 2.08, 2, 15], ["12", 3.31, 3, 20], ["10", 5.26, 5, 30], ["8", 8.37, 8, 50], ["6", 13.3, 12, 65], ["4", 21.2, 20, 85], ["2", 33.6, 31, 115], ["1/0", 53.5, 49, 150], ["2/0", 67.4, 62, 175], ["3/0", 85.0, 78, 200], ["4/0", 107, 99, 230]],
     al: [["12", 3.31, 2, 15], ["10", 5.26, 3, 25], ["8", 8.37, 5, 40], ["6", 13.3, 7, 50], ["4", 21.2, 12, 65], ["2", 33.6, 20, 90], ["1/0", 53.5, 31, 120], ["2/0", 67.4, 39, 135], ["3/0", 85.0, 49, 155], ["4/0", 107, 62, 180]]
   };
+  /**
+   * Panel models from the seller's datasheet (STC values of each series' top power bin).
+   * Lower bins of the same series have slightly lower Isc and Voc, so these values size wire safely.
+   */
+  const PANELS = [
+    { id: "G12R-605-625N", w: 625, vmp: 41.39, imp: 15.10, voc: 49.67, isc: 15.86, size: "2382×1134×30 mm", cells: "G12R / 132 half-cell" },
+    { id: "G12-620-640N", w: 640, vmp: 37.12, imp: 17.24, voc: 44.54, isc: 18.10, size: "2172×1303×30 mm", cells: "G12 / 120 half-cell" },
+    { id: "G12-695-720N", w: 720, vmp: 41.30, imp: 17.43, voc: 49.56, isc: 18.30, size: "2384×1303×33 mm", cells: "G12 / 132 half-cell" },
+    { id: "G12R-490-510N", w: 510, vmp: 33.91, imp: 15.04, voc: 40.69, isc: 15.79, size: "1961×1134×30 mm", cells: "G12R / 108 half-cell" },
+    { id: "G12R-435-455N", w: 455, vmp: 30.21, imp: 15.06, voc: 36.25, isc: 15.81, size: "1762×1134×30 mm", cells: "G12R / 96 half-cell" }
+  ];
   /** Standard breaker ratings (A). */
   const BREAKERS = {
     iec: [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630],
@@ -48,5 +59,5 @@
   /** True when the page runs inside Claude (artifact viewer), where outside scripts are blocked. */
   const inClaude = () => !!(window.claude && typeof window.claude.use === "function");
 
-  window.SW = { $, esc, fmt, clamp, num, WIRES, BREAKERS, on, emit, saveFile, inClaude, state: {} };
+  window.SW = { $, esc, fmt, clamp, num, WIRES, BREAKERS, PANELS, on, emit, saveFile, inClaude, state: {} };
 })();

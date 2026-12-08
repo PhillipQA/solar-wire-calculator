@@ -22,7 +22,7 @@ $("steps").innerHTML=STEPS.map(s=>`<article class="st ${s.ac?"ac":"dc"}" id="s${
  <div class="why" id="why${s.id}"></div>
  <div class="calc" id="calc${s.id}"></div>
 </article>`).join("");
-const IDS=["isc","vmp","ser","par","voc","pw","bah","invw","eff","bv","vac","gridA","genw","safe","pv156",...STEPS.flatMap(s=>["len"+s.id,"vd"+s.id])];
+const IDS=["pmodel","isc","vmp","ser","par","voc","pw","bah","invw","eff","bv","vac","gridA","genw","safe","pv156",...STEPS.flatMap(s=>["len"+s.id,"vd"+s.id])];
 const KEY="solarVDI2";
 try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){IDS.forEach(k=>{if(sv[k]!=null){if(k==="safe"||k==="pv156")$(k).checked=sv[k];else $(k).value=sv[k]}});S.unit=sv.unit||"m";S.mat=sv.mat||"cu";S.std=sv.std||"iec"}}catch(e){}
 function seg(id,key){const el=$(id);const set=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S[key])));el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=b.dataset.v;set();calc()});set()}
@@ -138,6 +138,15 @@ SW.show=show;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)});
 $("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=TABS.findIndex(t=>t[0]===cur);const j=(i+(e.key==="ArrowRight"?1:-1)+TABS.length)%TABS.length;show(TABS[j][0]);$("tab-"+TABS[j][0]).focus()});
 const ro=new ResizeObserver(draw);ro.observe(svg);
+// ---- panel model picker
+{const sel=$("pmodel"),note=$("pmodel-note");
+ sel.insertAdjacentHTML("beforeend",SW.PANELS.map(p=>`<option value="${p.id}">${p.id} (${p.w} W)</option>`).join(""));
+ const show=()=>{const p=SW.PANELS.find(x=>x.id===sel.value);
+  note.textContent=p?`${p.cells}, ${p.size}. Values are for the ${p.w} W version: Vmp ${p.vmp} V, Imp ${p.imp} A, Voc ${p.voc} V, Isc ${p.isc} A. If your label shows a lower wattage in this series, set Panel watts to match; keeping these Isc and Voc is the safe side for sizing.`:"Pick a model to fill in its values, or type your own from the panel's back label."};
+ sel.addEventListener("change",()=>{const p=SW.PANELS.find(x=>x.id===sel.value);if(p){$("isc").value=p.isc;$("vmp").value=p.vmp;$("voc").value=p.voc;$("pw").value=p.w}show();calc()});
+ ["isc","vmp","voc"].forEach(id=>$(id).addEventListener("input",()=>{const p=SW.PANELS.find(x=>x.id===sel.value);if(p&&+$(id).value!==p[id==="vmp"?"vmp":id]){sel.value="";show()}}));
+ try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.pmodel)sel.value=sv.pmodel}catch(e){}show();
+ SW.state.showPanel=show}
 $("f").addEventListener("input",calc);
 let t0="ov";try{t0=localStorage.getItem(KEY+"tab")||"ov"}catch(e){}
 show(t0);

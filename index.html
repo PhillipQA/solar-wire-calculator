@@ -49,6 +49,9 @@
   <div class="set">
     <div class="box">
       <h3>Solar panels (PV array)</h3>
+      <label for="pmodel">Panel model</label>
+      <select id="pmodel" class="sel"><option value="">Custom (type your own values)</option></select>
+      <p class="sm mut" id="pmodel-note" style="margin:6px 0 12px">Pick a model to fill in its values, or type your own from the panel's back label.</p>
       <div class="f2">
         <div><label for="isc">Panel Isc (A)</label><input id="isc" type="number" step="0.01" value="15"></div>
         <div><label for="vmp">Panel Vmp (V)</label><input id="vmp" type="number" step="0.1" value="44"></div>

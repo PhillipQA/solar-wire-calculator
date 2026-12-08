@@ -221,6 +221,7 @@ input[type=range]{accent-color:var(--cu);width:110px}
 .sumt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.sumt{grid-template-columns:minmax(0,1fr)}}
 .sumt h3{margin:0 0 8px;font-size:17px}
+.sel{font:inherit;font-size:16px;width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--page);color:var(--ink);padding:0 10px}
 /* Feedback, footer, ads, support */
 .fbg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.fbg{grid-template-columns:minmax(0,1fr)}}
