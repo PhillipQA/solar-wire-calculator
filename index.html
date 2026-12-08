@@ -294,7 +294,13 @@ input[type=range]{accent-color:var(--cu);width:110px}
 .wire.tmp{stroke:var(--sun);stroke-dasharray:8 6}
 .fl{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:3 13;opacity:0}
 .fl.live{opacity:.85;animation:flow 1s linear infinite}
-.hit{fill:none;stroke:transparent;stroke-width:24;pointer-events:stroke;cursor:pointer}
+.hit{fill:none;stroke:transparent;stroke-width:34;pointer-events:stroke;cursor:pointer}
+.hit:hover{stroke:color-mix(in srgb,var(--sun) 30%,transparent)}
+.ftb{position:absolute;z-index:20;display:flex;gap:6px;align-items:center;background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);transform:translate(-50%,-100%);white-space:nowrap}
+.ftb[hidden]{display:none}
+.ftb select{font:inherit;font-size:14px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--ink);padding:0 6px}
+.ftb button{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);cursor:pointer}
+.ftb button.del{background:var(--bad);border-color:var(--bad);color:#fff}
 .side{display:flex;flex-direction:column;gap:12px}
 .pane{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
 .pane h3{margin:0 0 10px;font-size:16px}
@@ -324,7 +330,7 @@ input[type=range]{accent-color:var(--cu);width:110px}
 </style>
 <section class="band tp" data-t="sim" hidden>
   <h2>Build and simulate</h2>
-  <p class="sm mut">Drag parts onto the board. Drag from one dot to another to run a wire, or tap one dot then another. Tap a part or wire to change it. Copper dots are DC, blue dots are AC.</p>
+  <p class="sm mut">Drag parts onto the board. Drag from one dot to another to run a wire, or tap one dot then another. Tap a part or wire to change or remove it. Copper dots are DC, blue dots are AC.</p>
   <div class="simbar">
     <div class="grp"><button type="button" class="ib pri" id="play">Pause</button><span class="clock" id="clk">06:00</span><label>Speed <input type="range" id="spd" min="1" max="30" value="10"></label></div>
     <div class="grp"><label class="chk"><input type="checkbox" id="cyc" checked> Day cycle</label><label>Sun <input type="range" id="sun" min="0" max="100" value="80"></label><b id="sunv" class="sm">80%</b></div>
@@ -333,7 +339,7 @@ input[type=range]{accent-color:var(--cu);width:110px}
   </div>
   <div class="simg">
     <div class="pal" id="pal" aria-label="Parts"></div>
-    <div class="bwrap" id="bwrap"><div id="bsz" style="position:relative"><div class="board" id="board"><svg id="wsvg"></svg></div></div></div>
+    <div class="bwrap" id="bwrap"><div id="bsz" style="position:relative"><div class="board" id="board"><svg id="wsvg"></svg></div><div class="ftb" id="ftb" hidden></div></div></div>
     <div class="side">
       <div class="pane"><h3>Live status</h3>
         <div class="rd">
@@ -417,12 +423,29 @@ function defG(a,b){const k=[kindOf(a),kindOf(b)];if(k.includes("bat"))return"2/0
 function connect(a,b,g,len){if(a===b)return;if(a.split(".")[0]===b.split(".")[0])return;if(S.wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return;
  const w={id:S.seq++,a,b,g:g||defG(a,b),len:len||2};S.wires.push(w);return w}
 function delSel(){if(!sel)return;if(sel.k==="c"){const id=sel.id;S.comps=S.comps.filter(c=>c.id!==id);S.wires=S.wires.filter(w=>+w.a.split(".")[0]!==id&&+w.b.split(".")[0]!==id);$("c"+id)?.remove()}else S.wires=S.wires.filter(w=>w.id!==sel.id);select(null);tick(0);save()}
-function wpath(a,b){const[x1,y1,q1]=a,[x2,y2,q2]=b;const dir=q=>!q?[0,0]:q[0]===0?[-1,0]:q[0]===1?[1,0]:q[1]===0?[0,-1]:[0,1];const d1=dir(q1),d2=dir(q2);const k=Math.max(40,Math.hypot(x2-x1,y2-y1)*.4);
- return`M${x1},${y1} C${x1+d1[0]*k},${y1+d1[1]*k} ${x2+d2[0]*k},${y2+d2[1]*k} ${x2},${y2}`}
+function wctl(a,b){const[x1,y1,q1]=a,[x2,y2,q2]=b;const dir=q=>!q?[0,0]:q[0]===0?[-1,0]:q[0]===1?[1,0]:q[1]===0?[0,-1]:[0,1];const d1=dir(q1),d2=dir(q2);const k=Math.max(40,Math.hypot(x2-x1,y2-y1)*.4);
+ return[x1,y1,x1+d1[0]*k,y1+d1[1]*k,x2+d2[0]*k,y2+d2[1]*k,x2,y2]}
+function wpath(a,b){const c=wctl(a,b);return`M${c[0]},${c[1]} C${c[2]},${c[3]} ${c[4]},${c[5]} ${c[6]},${c[7]}`}
+function wmid(a,b){const c=wctl(a,b);return[(c[0]+3*c[2]+3*c[4]+c[6])/8,(c[1]+3*c[3]+3*c[5]+c[7])/8]}
+function ftbPos(){const t=$("ftb");if(!sel){t.hidden=true;return}let x,y;
+ if(sel.k==="w"){const w=S.wires.find(v=>v.id===sel.id);const a=w&&ppos(w.a),b=w&&ppos(w.b);if(!a||!b){t.hidden=true;return}[x,y]=wmid(a,b);y-=14}
+ else{const c=cById(sel.id);if(!c){t.hidden=true;return}const d=DEF[c.type];x=c.x+d.w/2;y=c.y-16}
+ t.hidden=false;t.style.left=clamp(x*SC,t.offsetWidth/2+4,BW*SC-t.offsetWidth/2-4)+"px";t.style.top=Math.max(y*SC,t.offsetHeight+4)+"px"}
+function buildFtb(){const t=$("ftb");if(!sel){t.hidden=true;t.innerHTML="";return}
+ if(sel.k==="w"){const w=S.wires.find(v=>v.id===sel.id);if(!w)return;
+  t.innerHTML=`<select id="fw-g" aria-label="Wire size">${WT.map(r=>`<option value="${r[0]}"${r[0]===w.g?" selected":""}>${r[0]} AWG</option>`).join("")}</select><button type="button" class="del" id="fw-del">Remove wire</button>`;
+  $("fw-g").addEventListener("change",e=>{w.g=e.target.value;if($("iw-g"))$("iw-g").value=w.g;tick(0);save()});
+ }else{const c=cById(sel.id);if(!c)return;const nw=S.wires.filter(w=>+w.a.split(".")[0]===c.id||+w.b.split(".")[0]===c.id).length;
+  t.innerHTML=`${nw?`<button type="button" id="fw-unw">Remove its wires (${nw})</button>`:""}<button type="button" class="del" id="fw-del">Remove</button>`;
+  if($("fw-unw"))$("fw-unw").addEventListener("click",()=>{const id=c.id;S.wires=S.wires.filter(w=>+w.a.split(".")[0]!==id&&+w.b.split(".")[0]!==id);log(`Removed the wires on ${cname(c)}.`);buildFtb();tick(0);save()})}
+ $("fw-del").addEventListener("click",delSel);
+ t.addEventListener("pointerdown",e=>e.stopPropagation(),{once:false});
+ ftbPos()}
 function geom(){let h="";const ws=R?R.ws:{};
  S.wires.forEach(w=>{const a=ppos(w.a),b=ppos(w.b);if(!a||!b)return;const d=wpath(a,b);const x=ws[w.id]||{};const role=x.dc===false||(x.dc==null&&AC.has(kindOf(w.a)))?"ac":"dc";
   const I=x.I||0;const dur=I>0.05?clamp(2.2-Math.log10(1+I)*0.9,.25,2.2):1;
   h+=`<path class="wire ${role}${x.hot?" hot":""}${sel&&sel.k==="w"&&sel.id===w.id?" sel":""}" d="${d}"/><path class="fl${I>0.05?" live":""}" style="animation-duration:${dur.toFixed(2)}s" d="${d}"/><path class="hit" data-w="${w.id}" d="${d}"/>`});
+ ftbPos();
  if(drag&&drag.t==="wire"&&drag.cur){const a=ppos(drag.k);if(a)h+=`<path class="wire tmp" d="${wpath(a,[drag.cur[0],drag.cur[1],null])}"/>`}
  wsvg.innerHTML=h}
 function analyze(dt){
@@ -583,9 +606,9 @@ function render(){
  liveInsp();
 }
 const SPEC={panel:[["w","Panel watts (W)",10],["voc","Voc (V)",.1],["vmp","Vmp (V)",.1],["isc","Isc (A)",.01]],inv:[["w","Rated power (W)",100],["eff","Efficiency (%)",1],["maxv","Max PV input voltage (V)",1],["minv","MPPT start voltage (V)",1]],bat:[["v","Voltage (V)",.1],["ah","Capacity (Ah)",1],["soc","Charge (%)",1]],grid:[["v","Voltage (V)",1]],gen:[["w","Rated power (W)",100],["tank","Tank size (L)",1]],dspd:[["u","Max continuous voltage Ucpv (V DC)",10]],aspd:[["u","Max continuous voltage Uc (V AC)",5]],house:[["load","Load (W)",50]]};
-function select(s){sel=s;buildInsp();if(R)render()}
+function select(s){sel=s;buildInsp();buildFtb();if(R)render()}
 function buildInsp(){const el=$("insp");
- if(!sel){el.innerHTML=`<h3>Selected</h3><p class="sm mut" style="margin:0">Tap a part or a wire to change its size, rating or settings. Press Delete to remove it.</p>`;return}
+ if(!sel){el.innerHTML=`<h3>Selected</h3><p class="sm mut" style="margin:0">Tap a part or a wire to change or remove it. A small toolbar also appears on the board next to what you selected. On a keyboard, Delete removes it too.</p>`;return}
  if(sel.k==="c"){const c=cById(sel.id);if(!c){sel=null;return buildInsp()}let h=`<h3>${esc(cname(c))}</h3>`;
   (SPEC[c.type]||[]).forEach(([k,l,st])=>{h+=`<label for="ip-${k}">${l}</label><input id="ip-${k}" data-k="${k}" type="number" step="${st}" value="${+(+c.p[k]).toFixed(2)}">`});
   if(c.type==="inv")h+=`<p class="sm mut" style="margin:6px 0 0">Check the PV voltage limits in your inverter's datasheet.</p>`;
@@ -611,10 +634,10 @@ function buildInsp(){const el=$("insp");
   el.innerHTML=`<h3>Wire</h3><p class="sm mut" style="margin:0">${esc(cname(ca))} → ${esc(cname(cb))}</p>
   <label for="iw-g">Wire size</label><select id="iw-g">${WT.map(r=>`<option value="${r[0]}"${r[0]===w.g?" selected":""}>${r[0]} AWG (≈${r[1]} mm², ${r[3]} A)</option>`).join("")}</select>
   <label for="iw-l">One-way length (m)</label><input id="iw-l" type="number" step="0.1" min="0.1" value="${w.len}">
-  <div class="live" id="ilive"></div><div class="row2"><button type="button" class="ib pri" id="iw-rec">Use recommended size</button><button type="button" class="ib" id="ip-del">Delete</button></div>`;
-  $("iw-g").addEventListener("change",e=>{w.g=e.target.value;tick(0);save()});
+  <div class="live" id="ilive"></div><div class="row2"><button type="button" class="ib pri" id="iw-rec">Use recommended size</button><button type="button" class="ib" id="ip-del">Remove wire</button></div>`;
+  $("iw-g").addEventListener("change",e=>{w.g=e.target.value;if($("fw-g"))$("fw-g").value=w.g;tick(0);save()});
   $("iw-l").addEventListener("input",e=>{const x=parseFloat(e.target.value);if(x>0){w.len=x;tick(0);save()}});
-  $("iw-rec").addEventListener("click",()=>{const g=recommend(w);if(g){w.g=g;$("iw-g").value=g;log(`Wire set to recommended ${g} AWG.`);tick(0);save()}});
+  $("iw-rec").addEventListener("click",()=>{const g=recommend(w);if(g){w.g=g;$("iw-g").value=g;if($("fw-g"))$("fw-g").value=g;log(`Wire set to recommended ${g} AWG.`);tick(0);save()}});
  }
  $("ip-del").addEventListener("click",delSel);
 }
