@@ -1,0 +1,3 @@
+# Rename to ads.txt at the ROOT of your custom domain once AdSense approves the site.
+# Replace pub-0000000000000000 with your own publisher ID (from AdSense → Sites → ads.txt).
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
