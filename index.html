@@ -233,7 +233,19 @@
     <div><h3>Breakers, surge protection and ATS</h3><table class="stack"><thead><tr><th>Device</th><th>Type</th><th class="r">Size</th><th>Voltage rating</th></tr></thead><tbody id="sum-p"></tbody></table></div>
   </div>
   <p class="sm mut" style="margin-top:14px">Sizing aid only. Confirm every size with the Philippine Electrical Code, your equipment manuals and a licensed electrician.</p>
-  <div class="pn"><button type="button" data-go="pb">← Panel board</button><button type="button" class="go" data-go="ov">Back to overview</button></div>
+  <div class="pn"><button type="button" data-go="pb">← Panel board</button><button type="button" class="go" data-go="sch">Next: Schedule of loads →</button></div>
+</section>
+
+<section class="band tp" data-t="sch" hidden>
+  <div class="lh"><h2>Schedule of loads</h2><div class="exp"><button type="button" class="ib" id="sc-import">Fill from Loads tab</button><button type="button" class="ib pri" id="sc-csv">Download CSV</button><button type="button" class="ib" id="sc-copy">Copy as text</button></div></div>
+  <p class="sm mut">Panel board schedule for a single-phase dwelling, based on the Philippine Electrical Code 2017 (Part 1). One row per branch circuit: add the outlets, lights and appliances it feeds, and the home-run length from the panel to the farthest outlet.</p>
+  <div class="sc-top"><div><label for="sc-area">Floor area (m²)</label><input id="sc-area" type="number" min="0" step="1"></div><p class="sm mut">Used for the 24 VA/m² general lighting minimum (PEC Table 2.20.2.3). Voltage comes from the System tab.</p></div>
+  <div id="sc-msg" class="sm" role="status"></div>
+  <div class="scroll"><table class="stack sc"><thead><tr><th>Ckt</th><th>Description</th><th>Type</th><th class="r">Qty</th><th class="r">VA each</th><th class="r">Length (m)</th><th class="r">VA</th><th class="r">Amps</th><th>Breaker</th><th>Wire (THHN Cu)</th><th>Conduit</th><th class="r">V-drop</th><th><span class="vh">Remove</span></th></tr></thead><tbody id="sc-rows"></tbody><tbody id="sc-tot"></tbody></table></div>
+  <div class="ld-bar"><button type="button" class="btn" id="sc-add">+ Add circuit</button><button type="button" class="btn ld-sec" id="sc-reset">Reset to example</button></div>
+  <div class="set sc-out" style="margin-top:18px" id="sc-calc"></div>
+  <p class="sm mut" style="margin-top:14px">Sizing aid only. An electrical plan for a building permit must be signed and sealed by a Professional Electrical Engineer. Confirm every size with the PEC and your local building official.</p>
+  <div class="pn"><button type="button" data-go="sum">← Summary</button><button type="button" class="go" data-go="ov">Back to overview</button></div>
 </section>
 
 <section class="band tp" data-t="fb" hidden>
@@ -271,6 +283,7 @@
 <script src="js/panel.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/load.js"></script>
+<script src="js/schedule.js"></script>
 <script src="js/summary.js"></script>
 <script src="js/site.js"></script>
 </body>

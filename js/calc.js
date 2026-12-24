@@ -120,7 +120,7 @@ function draw(){
  svg.innerHTML=h;
 }
 svg.addEventListener("click",e=>{const g=e.target.closest("g.e");if(g)show("s"+g.dataset.s)});
-const TABS=[["ov","Overview","map"],["load","Loads","battery + inverter"],["sys","System","settings"],...STEPS.map(s=>["s"+s.id,"Step "+s.id,s.from.replace("Hybrid ","")+" → "+s.to.replace("Hybrid ","")]),["brk","Protection","breakers + SPD"],["list","Wire list","to buy"],["sim","Simulate","drag & drop"],["pb","Panel board","wiring"],["sum","Summary","PDF export"],["fb","Feedback","comments"]];
+const TABS=[["ov","Overview","map"],["load","Loads","battery + inverter"],["sys","System","settings"],...STEPS.map(s=>["s"+s.id,"Step "+s.id,s.from.replace("Hybrid ","")+" → "+s.to.replace("Hybrid ","")]),["brk","Protection","breakers + SPD"],["list","Wire list","to buy"],["sim","Simulate","drag & drop"],["pb","Panel board","wiring"],["sum","Summary","PDF export"],["sch","Schedule of loads","PEC"],["fb","Feedback","comments"]];
 $("tabs").innerHTML=TABS.map(([k,t,sub])=>`<button type="button" role="tab" id="tab-${k}" data-go="${k}" aria-selected="false"><span>${t}</span><small id="sub-${k}">${sub}</small></button>`).join("");
 let cur="ov";
 function show(k){

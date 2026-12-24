@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:ba
 h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800}
 p{margin:0 0 12px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.scroll{overflow-x:auto}
+.scroll{overflow-x:auto;position:relative}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .top{background:linear-gradient(120deg,#a9461a 0%,#cf6328 45%,#ee9a3a 100%);color:#fff;position:relative;overflow:hidden}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(22px,3vw,36px)!important}
@@ -250,7 +250,7 @@ a.ib.off{opacity:.5}
 .ld td{vertical-align:middle}.ld .ld-wh{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ld-x{font:inherit;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--mut);cursor:pointer}.ld-x:hover{color:var(--bad);border-color:var(--bad)}
 .ld-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btn.ld-sec{background:var(--sf);color:var(--ink);border:1px solid var(--line)}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.vh{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ld-k{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}.ld-k div{box-shadow:none;background:var(--page)}
 .ld-out .big{font-size:18px;margin-bottom:10px}.ld-out .big b{font-size:22px;display:block}
 .ld-c{margin:0 0 10px;padding-left:18px;font-size:14px}.ld-c li{margin-bottom:4px}
@@ -259,3 +259,21 @@ a.ib.off{opacity:.5}
 .stack.ld td{padding:0;display:block}.stack.ld td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px}
 .stack.ld td:first-child{grid-column:1/-1}.stack.ld td:first-child::before{display:none}.stack.ld td:last-child{align-self:end}
 .ld input[type=number]{max-width:none;text-align:left;margin:0;padding:6px 8px}.ld td.r{text-align:start}.ld .ld-wh{align-self:end;padding-bottom:10px!important}}
+
+/* Schedule of loads tab */
+.sc-top{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:6px 0 10px}.sc-top>div{width:160px}.sc-top p{margin:0;max-width:52ch}
+.sc{min-width:1180px}.sc input,.sc select{font:inherit;font-size:14px;font-weight:600;width:100%;min-height:38px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:var(--page);color:var(--ink)}
+.sc input[type=number]{width:76px;text-align:right;display:block;margin-left:auto}.sc .sc-d{min-width:200px}.sc select{min-width:150px}
+.sc td{vertical-align:middle;padding:6px 8px;font-size:14px}.sc th{font-size:13px;padding:8px}
+.sc-o{white-space:nowrap;font-variant-numeric:tabular-nums}.sc-b,.sc-w{font-weight:700}.sc-no{color:var(--mut);font-weight:700}
+.sc-sum td{background:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap}.sc-sum.main td{background:color-mix(in srgb,var(--cu) 14%,var(--sf))}
+.sc .bad,.ld-c .bad,#sc-msg.bad{color:var(--bad)}#sc-msg{min-height:20px;margin-bottom:6px}
+.tag.warnt{background:var(--bad);color:#fff;font-size:11px;padding:1px 6px;vertical-align:middle}
+.sc-out{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media(max-width:600px){.sc{min-width:0}.scroll:has(.sc){overflow:visible}
+.stack.sc tr{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:12px;position:relative}
+.stack.sc td{padding:0;display:block;white-space:normal}.stack.sc td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px}
+.stack.sc td.sc-no{display:none}.stack.sc td:nth-child(2),.stack.sc td:nth-child(3),.stack.sc td:nth-child(10){grid-column:1/-1}
+.stack.sc td:nth-child(2){padding-right:50px}.stack.sc td:last-child{position:absolute;top:12px;right:12px}
+.sc input[type=number]{width:100%;text-align:left;margin:0}.sc td.r{text-align:start}.sc .sc-d{min-width:0}.sc select{min-width:0}
+.stack.sc .sc-sum{grid-template-columns:1fr 1fr;background:var(--card);border-radius:10px;margin-top:8px}.stack.sc .sc-sum td{background:none}.stack.sc .sc-sum td:empty{display:none}.stack.sc .sc-sum td::before{display:none}.stack.sc .sc-sum td[colspan="5"]{grid-column:1/-1}.stack.sc .sc-sum td:last-child{position:static}}
