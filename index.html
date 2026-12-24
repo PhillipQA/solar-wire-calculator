@@ -40,7 +40,33 @@
 <section class="band tp" data-t="ov">
   <div class="fig"><svg id="map" role="img" aria-label="Wiring map of the hybrid solar system with wire sizes"></svg></div>
   <div class="leg"><span><i style="background:var(--cu)"></i>DC run</span><span><i style="background:var(--ac)"></i>AC run</span><span>Dashed boxes: breakers (and SPD), with their size</span><span>Tap a wire label to open its step</span></div>
-  <div class="pn"><button type="button" class="go" data-go="sys">Start: your system →</button></div>
+  <div class="pn"><button type="button" class="go" data-go="load">Start: your loads →</button></div>
+</section>
+
+<section class="band tp" data-t="load" hidden>
+  <div class="lh"><h2>Your loads</h2><span class="ld-sum">Total per day: <b id="ld-tot"></b></span></div>
+  <p class="sm mut">List what you want to run on solar and battery. Pick from the list or type your own; the watts are on each appliance's label. Hours are how long it runs in a day (a fridge compressor runs about half the time).</p>
+  <datalist id="ld-presets"></datalist>
+  <table class="stack ld"><thead><tr><th>Appliance</th><th class="r">Watts</th><th class="r">Qty</th><th class="r">Hours / day</th><th class="r">Wh / day</th><th><span class="vh">Remove</span></th></tr></thead><tbody id="ld-rows"></tbody></table>
+  <div class="ld-bar"><button type="button" class="btn" id="ld-add">+ Add appliance</button><button type="button" class="btn ld-sec" id="ld-reset">Reset to example</button></div>
+  <div class="set" style="margin-top:18px">
+    <div class="box">
+      <h3>Backup time</h3>
+      <label>How long the battery should run the loads</label>
+      <div class="seg" id="ld-hrs"><button type="button" data-v="12">12 h</button><button type="button" data-v="24">24 h</button><button type="button" data-v="48">48 h</button><button type="button" data-v="72">72 h</button></div>
+      <div class="f2" style="margin-top:12px">
+        <div><label for="ld-hc">Custom hours</label><input id="ld-hc" type="number" min="1" step="1"></div>
+        <div><label for="ld-uah">Ah per battery</label><input id="ld-uah" type="number" min="1" step="10"></div>
+        <div><label for="ld-dod">Usable depth (%)</label><input id="ld-dod" type="number" min="10" max="100" step="5"></div>
+        <div><label for="ld-bms">BMS max current (A)</label><input id="ld-bms" type="number" min="1" step="10"></div>
+        <div><label for="ld-psh">Peak sun hours</label><input id="ld-psh" type="number" min="1" max="8" step="0.5"></div>
+      </div>
+      <p class="der">LiFePO4: 80–90% usable. Lead-acid: 50%. BMS current is on the battery's spec sheet.</p>
+    </div>
+    <div class="box"><div class="kpis ld-k" id="ld-kpis"></div></div>
+  </div>
+  <div class="set ld-out" style="margin-top:16px"><div class="box" id="ld-bat"></div><div class="box" id="ld-inv"></div><div class="box" id="ld-pv"></div></div>
+  <div class="pn"><button type="button" data-go="ov">← Overview</button><button type="button" class="go" data-go="sys">Next: your system →</button></div>
 </section>
 
 <section class="band tp" data-t="sys" hidden>
@@ -91,7 +117,7 @@
       <label class="chk" style="margin-top:14px"><input type="checkbox" id="safe" checked> <span>Add 25% safety margin to every current</span></label>
     </div>
   </div>
-  <div class="pn"><button type="button" data-go="ov">← Overview</button><button type="button" class="go" data-go="s1">Next: Step 1 →</button></div>
+  <div class="pn"><button type="button" data-go="load">← Loads</button><button type="button" class="go" data-go="s1">Next: Step 1 →</button></div>
 </section>
 
 <section class="band tp" data-t="steps" hidden>
@@ -244,6 +270,7 @@
 <script src="js/sim.js"></script>
 <script src="js/panel.js"></script>
 <script src="js/calc.js"></script>
+<script src="js/load.js"></script>
 <script src="js/summary.js"></script>
 <script src="js/site.js"></script>
 </body>

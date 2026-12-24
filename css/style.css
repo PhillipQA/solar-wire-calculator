@@ -242,3 +242,20 @@ a.ib.off{opacity:.5}
 .gcash{font-size:15px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:30;font:inherit;font-weight:800;font-size:14px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 10px 24px -10px rgba(0,0,0,.5);cursor:pointer}
 @media print{.fab,.tabs,.ad,.foot{display:none}}
+
+/* Loads tab */
+.ld-sum{font-size:15px;color:var(--mut)}.ld-sum b{color:var(--ink);font-size:18px}
+.ld input{font:inherit;font-size:15px;font-weight:600;width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--ink)}
+.ld input[type=number]{max-width:110px;margin-left:auto;display:block;text-align:right}
+.ld td{vertical-align:middle}.ld .ld-wh{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ld-x{font:inherit;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--mut);cursor:pointer}.ld-x:hover{color:var(--bad);border-color:var(--bad)}
+.ld-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btn.ld-sec{background:var(--sf);color:var(--ink);border:1px solid var(--line)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ld-k{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}.ld-k div{box-shadow:none;background:var(--page)}
+.ld-out .big{font-size:18px;margin-bottom:10px}.ld-out .big b{font-size:22px;display:block}
+.ld-c{margin:0 0 10px;padding-left:18px;font-size:14px}.ld-c li{margin-bottom:4px}
+.ld-out .pn button[disabled]{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){.stack.ld tr{grid-template-columns:repeat(4,minmax(0,1fr)) 40px;gap:4px 8px;padding:10px}
+.stack.ld td{padding:0;display:block}.stack.ld td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:12px}
+.stack.ld td:first-child{grid-column:1/-1}.stack.ld td:first-child::before{display:none}.stack.ld td:last-child{align-self:end}
+.ld input[type=number]{max-width:none;text-align:left;margin:0;padding:6px 8px}.ld td.r{text-align:start}.ld .ld-wh{align-self:end;padding-bottom:10px!important}}
